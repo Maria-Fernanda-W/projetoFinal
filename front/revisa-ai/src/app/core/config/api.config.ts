@@ -1,7 +1,7 @@
 import { isDevMode } from '@angular/core';
 
 /** Endereço do back publicado, sem barra no final. Ex.: https://revisaai-api.onrender.com */
-const API_PUBLICADA = '';
+const API_PUBLICADA = 'https://revisaai-api-2any.onrender.com';
 
 /**
  * Na sua máquina (npm start) fica vazio e o proxy.conf.json encaminha /api para
