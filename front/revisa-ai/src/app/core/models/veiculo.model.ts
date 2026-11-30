@@ -6,15 +6,7 @@ export interface Veiculo {
   modelo: string;
   ano: number;
   quilometragemAtual: number;
-}
-
-export interface VeiculoCadastro {
-  nome: string;
-  placa: string;
-  marca: string;
-  modelo: string;
-  ano: number;
-  quilometragemInicial: number;
+  dataUltimaQuilometragem: string | null;
 }
 
 export interface VeiculoAlteracao {
@@ -23,4 +15,14 @@ export interface VeiculoAlteracao {
   marca: string;
   modelo: string;
   ano: number;
+}
+
+export interface VeiculoCadastro extends VeiculoAlteracao {
+  quilometragemInicial: number;
+}
+
+export interface RegistroQuilometragem {
+  id: number;
+  quilometragem: number;
+  dataRegistro: string;
 }

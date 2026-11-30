@@ -7,6 +7,7 @@ public record ManutencaoRespostaDTO(
         Long id,
         Long veiculoId,
         String veiculoNome,
+        Long tipoManutencaoId,
         String tipoManutencaoNome,
         String nome,
         LocalDate dataRealizacao,

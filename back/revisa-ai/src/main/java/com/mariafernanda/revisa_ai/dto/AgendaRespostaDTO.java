@@ -5,6 +5,8 @@ import java.time.LocalDate;
 public record AgendaRespostaDTO(
         Long id,
         Long veiculoId,
+        String veiculoNome,
+        Long tipoManutencaoId,
         String tipoManutencaoNome,
         LocalDate dataAlvo,
         Integer quilometragemAlvo,

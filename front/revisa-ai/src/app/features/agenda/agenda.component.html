@@ -1,3 +1,58 @@
-<div class="container">
-  <p>Em breve: manutenções planejadas.</p>
-</div>
+<app-page-header titulo="Agenda">
+  <mat-button-toggle-group class="so-desktop alternador" aria-label="Visualização" [value]="visao"
+                           (change)="trocarVisao($event.value)">
+    <mat-button-toggle value="calendario">Calendário</mat-button-toggle>
+    <mat-button-toggle value="lista">Lista</mat-button-toggle>
+  </mat-button-toggle-group>
+  <a mat-flat-button class="so-desktop" routerLink="/agenda/novo"
+     [queryParams]="{ data: visao === 'calendario' && selecionado >= hoje ? selecionado : null }">
+    <mat-icon>add</mat-icon>Agendar
+  </a>
+</app-page-header>
+
+@if (carregando) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else {
+  <div class="pagina">
+    <mat-button-toggle-group class="so-mobile alternador" aria-label="Visualização" [value]="visao"
+                             (change)="trocarVisao($event.value)">
+      <mat-button-toggle value="calendario">Calendário</mat-button-toggle>
+      <mat-button-toggle value="lista">Lista</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    @if (visao === 'calendario') {
+      <div class="calendario-colunas">
+        <app-calendario [itens]="itens" [selecionado]="selecionado" [hoje]="hoje" (selecionar)="selecionar($event)" />
+        <section class="dia">
+          <h2 class="titulo-secao">{{ tituloDia }}</h2>
+          @for (item of itensDoDia; track item.id) {
+            <app-item-agenda [item]="item" />
+          } @empty {
+            <p class="texto-apoio">Nenhum item planejado para este dia.</p>
+          }
+        </section>
+      </div>
+    } @else if (!itens.length) {
+      <div class="estado">
+        <span class="estado-icone"><mat-icon>event</mat-icon></span>
+        <p class="texto-apoio">Nenhuma manutenção planejada.</p>
+        <a mat-flat-button routerLink="/agenda/novo">Agendar</a>
+      </div>
+    } @else {
+      <div class="grupos">
+        @for (grupo of grupos; track grupo.titulo) {
+          <section [class.vazio]="!grupo.itens.length">
+            <h2 class="titulo-secao" [class.atrasadas]="grupo.titulo === 'Atrasadas'">{{ grupo.titulo }}</h2>
+            @for (item of grupo.itens; track item.id) {
+              <app-item-agenda [item]="item" />
+            } @empty {
+              <p class="texto-apoio">Nenhum item.</p>
+            }
+          </section>
+        }
+      </div>
+    }
+  </div>
+}
+
+<app-menu-adicionar [flutuante]="true" />

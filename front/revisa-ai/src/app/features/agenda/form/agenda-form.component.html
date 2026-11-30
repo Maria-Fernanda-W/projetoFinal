@@ -1,0 +1,48 @@
+<app-page-header titulo="Novo agendamento" [voltar]="voltar" />
+
+<div class="pagina">
+  <form class="formulario cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <div class="campos">
+      <mat-form-field>
+        <mat-label>Veículo</mat-label>
+        <mat-select formControlName="veiculoId">
+          @for (v of veiculos; track v.id) { <mat-option [value]="v.id">{{ v.nome }}</mat-option> }
+        </mat-select>
+        <mat-error>Selecione o veículo</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Tipo de manutenção</mat-label>
+        <mat-select formControlName="tipoManutencaoId">
+          @for (t of tipos; track t.id) { <mat-option [value]="t.id">{{ t.nome }}</mat-option> }
+        </mat-select>
+        <mat-error>Selecione o tipo</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Data planejada</mat-label>
+        <input matInput formControlName="dataAlvo" [matDatepicker]="calendario" [min]="hoje" placeholder="dd/mm/aaaa">
+        <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+        <mat-datepicker #calendario />
+        <mat-error>
+          {{ form.controls.dataAlvo.hasError('matDatepickerMin') ? 'Escolha hoje ou uma data futura'
+             : 'Informe uma data válida' }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Quilometragem planejada</mat-label>
+        <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragemAlvo">
+        <mat-error>Informe um valor maior que zero</mat-error>
+      </mat-form-field>
+    </div>
+
+    <p class="texto-apoio">Preencha a data, a quilometragem ou ambas.</p>
+    @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
+
+    <div class="acoes-formulario">
+      <a mat-button class="so-desktop" [routerLink]="voltar">Cancelar</a>
+      <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Cadastrar</button>
+    </div>
+  </form>
+</div>

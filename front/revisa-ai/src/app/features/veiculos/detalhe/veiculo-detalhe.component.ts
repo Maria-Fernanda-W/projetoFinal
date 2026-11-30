@@ -1,82 +1,95 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SlicePipe } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { VeiculoService } from '../../../core/services/veiculo.service';
-import { ManutencaoService } from '../../../core/services/manutencao.service';
-import { Veiculo } from '../../../core/models/veiculo.model';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { filter, forkJoin, switchMap } from 'rxjs';
 import { Manutencao } from '../../../core/models/manutencao.model';
-import { FormHeaderComponent } from '../../../shared/form-header/form-header.component';
-import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
-import { TabMemoryService } from '../../../core/services/tab-memory.service';
+import { Veiculo } from '../../../core/models/veiculo.model';
+import { CompartilhamentoService } from '../../../core/services/compartilhamento.service';
+import { ManutencaoService } from '../../../core/services/manutencao.service';
+import { VeiculoService } from '../../../core/services/veiculo.service';
+import { mensagemErro } from '../../../core/utils/erro';
+import { formatarKm } from '../../../core/utils/formato';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog.component';
+import { EstadoComponent } from '../../../shared/estado.component';
+import { ListaManutencoesComponent } from '../../../shared/lista-manutencoes.component';
+import { PageHeaderComponent } from '../../../shared/page-header.component';
+import { AbrirQuilometragemService } from '../../../shared/quilometragem-abrir.service';
 
 @Component({
   selector: 'app-veiculo-detalhe',
   standalone: true,
-  imports: [SlicePipe, RouterLink, MatCardModule, MatButtonModule, MatIconModule, FormHeaderComponent],
+  imports: [RouterLink, MatButtonModule, MatIconModule, EstadoComponent, ListaManutencoesComponent,
+    PageHeaderComponent],
   templateUrl: './veiculo-detalhe.component.html',
   styleUrl: './veiculo-detalhe.component.scss'
 })
 export class VeiculoDetalheComponent implements OnInit {
-  veiculo: Veiculo | undefined;
-  manutencoes: Manutencao[] = [];
-  veiculoId!: number;
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private veiculoService = inject(VeiculoService);
+  private manutencaoService = inject(ManutencaoService);
+  private compartilhamento = inject(CompartilhamentoService);
+  private quilometragem = inject(AbrirQuilometragemService);
+  private dialogo = inject(MatDialog);
+  private avisos = inject(MatSnackBar);
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private veiculoService: VeiculoService,
-    private manutencaoService: ManutencaoService,
-    private dialog: MatDialog,
-    public tabMemory: TabMemoryService
-  ) {}
+  readonly id = Number(this.route.snapshot.paramMap.get('id'));
+  veiculo?: Veiculo;
+  manutencoes: Manutencao[] = [];
+  erro = '';
+  km = formatarKm;
 
   ngOnInit(): void {
-    this.veiculoId = Number(this.route.snapshot.paramMap.get('id'));
     this.carregar();
   }
 
   carregar(): void {
-    this.veiculoService.buscarPorId(this.veiculoId).subscribe(veiculo => this.veiculo = veiculo);
-    this.manutencaoService.listarPorVeiculo(this.veiculoId).subscribe(manutencoes => this.manutencoes = manutencoes);
+    this.erro = '';
+    forkJoin([this.veiculoService.buscarPorId(this.id), this.manutencaoService.listarPorVeiculo(this.id)])
+      .subscribe({
+        next: ([veiculo, manutencoes]) => {
+          if (!veiculo) {
+            this.router.navigate(['/veiculos']);
+            return;
+          }
+          this.veiculo = veiculo;
+          this.manutencoes = manutencoes;
+        },
+        error: (e: HttpErrorResponse) => this.erro = mensagemErro(e, 'Não foi possível carregar o veículo.')
+      });
   }
 
-  formatarKm(km: number): string {
-    return km.toLocaleString('pt-BR') + 'km';
+  atualizarKm(): void {
+    this.quilometragem.abrir(this.veiculo!).subscribe(() => this.carregar());
   }
 
-  formatarValor(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
-
-  editar(): void {
-    this.router.navigate(['/veiculos', this.veiculoId, 'editar']);
-  }
-
-  excluir(): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        titulo: 'Excluir veículo',
-        mensagem: `Tem certeza que deseja excluir "${this.veiculo?.nome}"? Isso também apaga todo o histórico e manutenções deste veículo.`
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(confirmado => {
-      if (confirmado) {
-        this.veiculoService.deletar(this.veiculoId).subscribe(() => this.router.navigate(this.tabMemory.obterUltimaTab()));
-      }
-    });
+  compartilhar(): void {
+    this.compartilhamento.compartilhar([this.veiculo!], this.manutencoes);
   }
 
   editarManutencao(m: Manutencao): void {
-    this.router.navigate(['/veiculos', this.veiculoId, 'manutencoes', m.id, 'editar']);
+    this.router.navigate(['/veiculos', this.id, 'manutencoes', m.id, 'editar']);
   }
 
-  formatarData(data: string): string {
-    const [ano, mes, dia] = data.split('-');
-    return `${dia}/${mes}/${ano}`;
+  excluir(): void {
+    const data: ConfirmDialogData = {
+      titulo: 'Excluir veículo?',
+      mensagem: `O histórico, as manutenções e a agenda do ${this.veiculo!.nome} também serão excluídos.`
+    };
+    this.dialogo.open(ConfirmDialogComponent, { data, width: '440px' }).afterClosed().pipe(
+      filter(Boolean),
+      switchMap(() => this.veiculoService.deletar(this.id))
+    ).subscribe({
+      next: () => {
+        this.avisos.open('Veículo excluído.', 'OK', { duration: 4000 });
+        this.router.navigate(['/veiculos']);
+      },
+      error: (e: HttpErrorResponse) =>
+        this.avisos.open(mensagemErro(e, 'Não foi possível excluir o veículo.'), 'OK', { duration: 5000 })
+    });
   }
 }

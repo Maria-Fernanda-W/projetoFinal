@@ -1,25 +1,8 @@
-.card {
-  margin-bottom: 10px;
-  cursor: pointer;
-}
+.grade { display: grid; gap: 8px; }
+.item { text-decoration: none; }
+.rodape { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.placa { padding: 0 8px; border: 1px solid var(--mat-sys-outline); border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: .5px; line-height: 18px; }
 
-.nome {
-  display: block;
-  font-size: 1.05em;
-  margin-bottom: 6px;
-}
-
-.linha-info {
-  display: flex;
-  justify-content: space-between;
-  color: #555;
-  font-size: 0.9em;
-
-  span {
-    flex: 1;
-  }
-
-  span:last-child {
-    text-align: right;
-  }
+@media (min-width: 960px) {
+  .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }

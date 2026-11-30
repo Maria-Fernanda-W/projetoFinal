@@ -1,0 +1,25 @@
+<header class="cabecalho" [class.principal]="!voltar">
+  <div class="lado">
+    @if (voltar) {
+      <a mat-icon-button [routerLink]="voltar" aria-label="Voltar"><mat-icon>arrow_back</mat-icon></a>
+    } @else {
+      <button mat-icon-button class="so-mobile" aria-label="Minha conta" (click)="layout.menuAberto.set(true)">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+    }
+  </div>
+
+  <h1>
+    <span class="so-mobile">{{ titulo }}</span>
+    <span class="so-desktop">{{ tituloDesktop ?? titulo }}</span>
+  </h1>
+
+  <div class="acoes">
+    <ng-content />
+    @if (!voltar) {
+      <button mat-icon-button class="so-mobile" aria-label="Abrir menu" (click)="layout.menuAberto.set(true)">
+        <mat-icon>menu</mat-icon>
+      </button>
+    }
+  </div>
+</header>

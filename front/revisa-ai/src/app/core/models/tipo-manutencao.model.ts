@@ -5,3 +5,5 @@ export interface TipoManutencao {
   periodicidadeMeses: number | null;
   padrao: boolean;
 }
+
+export type TipoManutencaoDados = Pick<TipoManutencao, 'nome' | 'periodicidadeKm' | 'periodicidadeMeses'>;

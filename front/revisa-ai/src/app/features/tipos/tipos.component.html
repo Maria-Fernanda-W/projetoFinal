@@ -1,0 +1,48 @@
+<!-- No notebook esta tela faz parte do menu lateral, por isso não mostra "voltar". -->
+<app-page-header class="so-mobile" titulo="Tipos de manutenção" [voltar]="voltar" />
+<app-page-header class="so-desktop" titulo="Tipos de manutenção">
+  <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon>Novo tipo</button>
+</app-page-header>
+
+@if (carregando) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else {
+  <div class="pagina">
+    <div class="cartoes so-mobile">
+      @for (t of tipos; track t.id) {
+        <div class="item cartao">
+          <span class="item-texto">
+            <strong>{{ t.nome }}</strong>
+            <span class="texto-apoio">{{ periodicidade(t) }}</span>
+            <span class="selo" [class.cinza]="t.padrao">{{ t.padrao ? 'Padrão' : 'Personalizado' }}</span>
+          </span>
+          <button mat-icon-button [attr.aria-label]="'Editar ' + t.nome" (click)="abrir(t)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="cartao so-desktop">
+      <table class="tabela">
+        <thead><tr><th>Tipo</th><th>Intervalo</th><th>Origem</th><th class="direita">Ação</th></tr></thead>
+        <tbody>
+          @for (t of tipos; track t.id) {
+            <tr>
+              <td>{{ t.nome }}</td>
+              <td>{{ periodicidade(t) }}</td>
+              <td><span class="selo" [class.cinza]="t.padrao">{{ t.padrao ? 'Padrão' : 'Personalizado' }}</span></td>
+              <td class="direita">
+                <button mat-button [attr.aria-label]="'Editar ' + t.nome" (click)="abrir(t)">Editar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button mat-fab class="fab-flutuante abaixo so-mobile" aria-label="Novo tipo" (click)="abrir()">
+    <mat-icon>add</mat-icon>
+  </button>
+}

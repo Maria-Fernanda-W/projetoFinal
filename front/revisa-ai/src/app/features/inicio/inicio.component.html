@@ -1,25 +1,63 @@
-<div class="container">
-  <mat-card class="card-historico">
-    <mat-card-content>
-      <h4>Histórico de Manutenções</h4>
+<app-page-header titulo="RevisaAi" tituloDesktop="Início">
+  @if (veiculos.length) { <app-menu-adicionar /> }
+</app-page-header>
 
-      @if (manutencoes.length === 0) {
-        <p>Nenhuma manutenção registrada ainda.</p>
-      }
+@if (carregando) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else if (!veiculos.length) {
+  <app-sem-veiculos />
+} @else {
+  <div class="pagina">
+    @if (desatualizado; as d) {
+      <div class="aviso-km">
+        <mat-icon>speed</mat-icon>
+        <p><strong>Atualize a quilometragem do {{ d.veiculo.nome }}</strong>Último registro há {{ d.dias }} dias.</p>
+        <button mat-button (click)="atualizarKm(d.veiculo)">Atualizar</button>
+      </div>
+    }
 
-      @for (m of (manutencoes | slice: 0:5); track m.id) {
-        <div class="item" (click)="editar(m)">
-          <span class="veiculo">{{ m.veiculoNome }}</span>
-          <div class="linha-topo">
-            <strong>{{ m.nome }}</strong>
-            <span>{{ formatarValor(m.valor) }}</span>
+    <div class="duas-colunas">
+      <mat-expansion-panel class="painel" [expanded]="true" [disabled]="layout.desktop"
+                           [hideToggle]="layout.desktop">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="titulo-secao">Sugestões</mat-panel-title>
+        </mat-expansion-panel-header>
+
+        @if (!sugestoes.length) {
+          <p class="texto-apoio">
+            Nenhuma sugestão no momento. Elas aparecem a partir das manutenções registradas e da periodicidade
+            de cada tipo.
+          </p>
+        }
+        @for (s of sugestoesVisiveis; track s.veiculoId + '-' + s.tipoManutencaoId) {
+          <div class="item">
+            <span class="item-icone" [class.erro]="s.atrasada" [class.aviso]="!s.atrasada">
+              <mat-icon>{{ s.atrasada ? 'notifications' : 'event' }}</mat-icon>
+            </span>
+            <span class="item-texto">
+              <strong>{{ s.tipoManutencaoNome }}</strong>
+              <span class="texto-apoio">{{ s.veiculoNome }}</span>
+              <span class="selo" [class.erro]="s.atrasada" [class.aviso]="!s.atrasada">{{ prazo(s) }}</span>
+            </span>
+            <a mat-flat-button class="tonal" routerLink="/agenda/novo" [queryParams]="parametrosAgenda(s)">Agendar</a>
           </div>
-          <div class="linha-sub">
-            <span>{{ m.tipoManutencaoNome }}</span>
-            <span>{{ formatarData(m.dataRealizacao) }}</span>
-          </div>
-        </div>
-      }
-    </mat-card-content>
-  </mat-card>
-</div>
+        }
+        @if (sugestoes.length > 3) {
+          <button mat-button class="botao-largo" (click)="todasSugestoes = !todasSugestoes">
+            {{ todasSugestoes ? 'Ver menos' : 'Ver todas (' + sugestoes.length + ')' }}
+          </button>
+        }
+      </mat-expansion-panel>
+
+      <mat-expansion-panel class="painel" [expanded]="true" [disabled]="layout.desktop"
+                           [hideToggle]="layout.desktop">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="titulo-secao">Histórico de manutenções</mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-lista-manutencoes [manutencoes]="manutencoes" [mostrarVeiculo]="true" (selecionar)="editar($event)" />
+      </mat-expansion-panel>
+    </div>
+  </div>
+
+  <app-menu-adicionar [flutuante]="true" />
+}

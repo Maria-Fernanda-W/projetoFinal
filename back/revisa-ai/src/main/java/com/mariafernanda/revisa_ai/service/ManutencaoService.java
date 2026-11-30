@@ -22,7 +22,9 @@ public class ManutencaoService {
     private final TipoManutencaoService tipoManutencaoService;
     private final HistoricoQuilometragemRepository historicoRepository;
     private final VeiculoService veiculoService;
+    private final AgendaRepository agendaRepository;
 
+    @Transactional
     public ManutencaoRespostaDTO cadastrar(Long usuarioId, ManutencaoCadastroDTO dto) {
         Veiculo veiculo = veiculoRepository.findById(dto.veiculoId())
                 .orElseThrow(() -> new VeiculoNaoEncontradoException(dto.veiculoId()));
@@ -89,12 +91,19 @@ public class ManutencaoService {
         return paraDTO(manutencaoRepository.save(manutencao));
     }
 
+    @Transactional
     public void deletar(Long usuarioId, Long id) {
         Manutencao manutencao = manutencaoRepository.findById(id)
                 .orElseThrow(() -> new ManutencaoNaoEncontradaException(id));
 
         veiculoService.validarPropriedade(manutencao.getVeiculo(), usuarioId);
 
+        // Se veio da agenda, o item volta a ficar pendente.
+        agendaRepository.findByManutencaoId(id).ifPresent(agenda -> {
+            agenda.setManutencao(null);
+            agenda.setStatus(StatusAgenda.PENDENTE);
+            agendaRepository.saveAndFlush(agenda);
+        });
         manutencaoRepository.delete(manutencao);
     }
 
@@ -124,6 +133,7 @@ public class ManutencaoService {
                 m.getId(),
                 m.getVeiculo().getId(),
                 m.getVeiculo().getNome(),
+                m.getTipoManutencao().getId(),
                 m.getTipoManutencao().getNome(),
                 m.getNome(),
                 m.getDataRealizacao(),

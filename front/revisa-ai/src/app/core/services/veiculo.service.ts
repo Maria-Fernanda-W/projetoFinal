@@ -1,17 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { Veiculo, VeiculoCadastro, VeiculoAlteracao } from '../models/veiculo.model';
+import { RegistroQuilometragem, Veiculo, VeiculoAlteracao, VeiculoCadastro } from '../models/veiculo.model';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class VeiculoService {
-  constructor(private http: HttpClient, private auth: AuthService) {}
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+  private url = `${API_BASE_URL}/api/veiculos`;
 
   listar(): Observable<Veiculo[]> {
-    const usuarioId = this.auth.getUsuarioId();
-    return this.http.get<Veiculo[]>(`${API_BASE_URL}/api/veiculos/usuario/${usuarioId}`);
+    return this.http.get<Veiculo[]>(`${this.url}/usuario/${this.auth.getUsuarioId()}`);
   }
 
   buscarPorId(id: number): Observable<Veiculo | undefined> {
@@ -19,14 +20,22 @@ export class VeiculoService {
   }
 
   cadastrar(dto: VeiculoCadastro): Observable<Veiculo> {
-    return this.http.post<Veiculo>(`${API_BASE_URL}/api/veiculos`, dto);
+    return this.http.post<Veiculo>(this.url, dto);
   }
 
   alterar(id: number, dto: VeiculoAlteracao): Observable<Veiculo> {
-    return this.http.put<Veiculo>(`${API_BASE_URL}/api/veiculos/${id}`, dto);
+    return this.http.put<Veiculo>(`${this.url}/${id}`, dto);
   }
 
   deletar(id: number): Observable<void> {
-    return this.http.delete<void>(`${API_BASE_URL}/api/veiculos/${id}`);
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  historicoQuilometragem(id: number): Observable<RegistroQuilometragem[]> {
+    return this.http.get<RegistroQuilometragem[]>(`${this.url}/${id}/quilometragem`);
+  }
+
+  atualizarQuilometragem(id: number, quilometragem: number): Observable<Veiculo> {
+    return this.http.post<Veiculo>(`${this.url}/${id}/quilometragem`, { quilometragem });
   }
 }

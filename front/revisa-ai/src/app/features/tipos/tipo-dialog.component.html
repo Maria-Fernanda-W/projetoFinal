@@ -1,0 +1,31 @@
+<h2 mat-dialog-title>{{ tipo ? 'Editar tipo' : 'Novo tipo' }}</h2>
+<form class="formulario" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+  <mat-dialog-content>
+    @if (tipo?.padrao) {
+      <p class="texto-apoio">Ao alterar um tipo padrão é criada uma versão personalizada só para você.</p>
+    }
+    <div class="formulario">
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="100">
+        <mat-error>Campo obrigatório</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>A cada quantos km</mat-label>
+        <input matInput appNumero="km" inputmode="numeric" formControlName="periodicidadeKm">
+        <mat-error>Informe um valor maior que zero</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>A cada quantos meses</mat-label>
+        <input matInput appNumero="numero" inputmode="numeric" formControlName="periodicidadeMeses">
+        <mat-error>Informe um valor maior que zero</mat-error>
+      </mat-form-field>
+    </div>
+    <p class="texto-apoio">Informe o intervalo em km, em meses ou os dois.</p>
+    @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="salvando">Salvar</button>
+  </mat-dialog-actions>
+</form>

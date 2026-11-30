@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 
+/** Lembra a última aba visitada para os botões de voltar. */
 @Injectable({ providedIn: 'root' })
 export class TabMemoryService {
   private ultimaTab: string[] = ['/inicio'];
 
   registrar(url: string): void {
-    if (url === '/inicio' || url === '/veiculos' || url === '/agenda') {
-      this.ultimaTab = [url];
+    const caminho = url.split('?')[0];
+    if (caminho === '/inicio' || caminho === '/veiculos' || caminho === '/agenda') {
+      this.ultimaTab = [caminho];
     }
   }
 

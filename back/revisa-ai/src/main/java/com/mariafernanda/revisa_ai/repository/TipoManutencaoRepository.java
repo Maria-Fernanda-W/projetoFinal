@@ -9,8 +9,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TipoManutencaoRepository extends JpaRepository<TipoManutencao, Long> {
+
     Optional<TipoManutencao> findByNomeAndUsuarioIsNull(String nome);
+
     Optional<TipoManutencao> findByNomeAndUsuarioId(String nome, Long usuarioId);
+
+    boolean existsByUsuarioIsNull();
 
     @Query("SELECT t FROM TipoManutencao t WHERE t.usuario.id = :usuarioId OR " +
             "(t.usuario IS NULL AND t.id NOT IN " +

@@ -2,24 +2,14 @@ export interface Manutencao {
   id: number;
   veiculoId: number;
   veiculoNome: string;
+  tipoManutencaoId: number;
   tipoManutencaoNome: string;
   nome: string;
   dataRealizacao: string;
   valor: number;
-  quilometragem: number;
+  quilometragem: number | null;
   localRealizado: string | null;
   observacoes: string | null;
-}
-
-export interface ManutencaoCadastro {
-  veiculoId: number;
-  tipoManutencaoId: number;
-  nome: string;
-  dataRealizacao: string;
-  valor: number;
-  quilometragem?: number;
-  localRealizado?: string;
-  observacoes?: string;
 }
 
 export interface ManutencaoAlteracao {
@@ -29,4 +19,9 @@ export interface ManutencaoAlteracao {
   valor: number;
   localRealizado?: string;
   observacoes?: string;
+}
+
+export interface ManutencaoCadastro extends ManutencaoAlteracao {
+  veiculoId: number;
+  quilometragem?: number;
 }

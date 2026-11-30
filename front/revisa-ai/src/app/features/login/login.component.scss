@@ -1,41 +1,19 @@
-.container{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  max-width: 500px;
-}
+.acesso { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-height: 100vh; min-height: 100dvh; padding: 24px 16px; }
+.apresentacao { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.apresentacao h1 { margin-top: 12px; font: 600 28px/36px 'Poppins', sans-serif; }
+.apresentacao p { color: var(--mat-sys-on-surface-variant); }
+.logo { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 20px; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
+.logo mat-icon { width: 48px; height: 48px; font-size: 48px; }
+.painel { width: 100%; max-width: 440px; margin: 0 auto; }
+.caixa { gap: 8px; }
 
-//.shell {
-//  display: flex;
-//  flex-direction: column;
-//  min-height: 100vh;
-//}
-//
-//.conteudo {
-//  flex: 1;
-//  padding-bottom: 60px;
-//}
-//
-//.tabs {
-//  position: fixed;
-//  bottom: 0;
-//  left: 0;
-//  right: 0;
-//  display: flex;
-//  justify-content: space-around;
-//  background: white;
-//  border-top: 1px solid #ddd;
-//  padding: 10px 0;
-//
-//  a {
-//    text-decoration: none;
-//    color: #888;
-//    font-size: 0.9em;
-//
-//    &.ativo {
-//      color: #333;
-//      font-weight: bold;
-//    }
-//  }
-//}
+@media (min-width: 960px) {
+  .acesso { flex-direction: row; gap: 0; padding: 0; }
+  .apresentacao { justify-content: center; flex: 0 0 44%; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
+  .apresentacao p { color: var(--mat-sys-on-primary); }
+  .logo { width: 96px; height: 96px; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+  .logo mat-icon { width: 48px; height: 48px; font-size: 48px; }
+  .painel { display: flex; flex: 1; align-items: center; justify-content: center; max-width: none; }
+  .caixa { width: 440px; padding: 32px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 16px; background: var(--mat-sys-surface-container-lowest); }
+  h2 { margin: 0 0 8px; font: 500 20px/28px 'Poppins', sans-serif; }
+}

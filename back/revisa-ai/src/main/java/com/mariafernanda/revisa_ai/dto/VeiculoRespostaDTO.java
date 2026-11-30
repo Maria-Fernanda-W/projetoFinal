@@ -1,5 +1,7 @@
 package com.mariafernanda.revisa_ai.dto;
 
+import java.time.LocalDateTime;
+
 public record VeiculoRespostaDTO(
         Long id,
         String nome,
@@ -7,5 +9,6 @@ public record VeiculoRespostaDTO(
         String marca,
         String modelo,
         Integer ano,
-        Integer quilometragemAtual
+        Integer quilometragemAtual,
+        LocalDateTime dataUltimaQuilometragem
 ) {}

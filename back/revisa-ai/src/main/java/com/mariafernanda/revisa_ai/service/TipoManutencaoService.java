@@ -9,6 +9,7 @@ import com.mariafernanda.revisa_ai.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -55,12 +56,18 @@ public class TipoManutencaoService {
             throw new TipoManutencaoNaoPertenceAoUsuarioException(id);
         }
 
+        repository.findByNomeAndUsuarioId(dto.nome(), usuarioId)
+                .filter(outro -> !outro.getId().equals(id))
+                .ifPresent(outro -> {
+                    throw new TipoManutencaoJaCadastradoException(dto.nome());
+                });
         preencher(tipo, dto);
         return paraDTO(repository.save(tipo));
     }
 
     public List<TipoManutencaoRespostaDTO> listarDisponiveisParaUsuario(Long usuarioId) {
         return repository.findDisponiveisParaUsuario(usuarioId).stream()
+                .sorted(Comparator.comparing(TipoManutencao::getNome, String.CASE_INSENSITIVE_ORDER))
                 .map(this::paraDTO)
                 .toList();
     }

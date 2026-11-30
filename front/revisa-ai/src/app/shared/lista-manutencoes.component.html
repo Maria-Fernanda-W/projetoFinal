@@ -1,0 +1,45 @@
+@if (!manutencoes.length) {
+  <p class="texto-apoio">Nenhuma manutenção registrada ainda.</p>
+} @else {
+  <div class="lista so-mobile">
+    @for (m of manutencoes; track m.id) {
+      <button type="button" class="item" (click)="selecionar.emit(m)">
+        <span class="item-icone"><mat-icon>build</mat-icon></span>
+        <span class="item-texto">
+          @if (mostrarVeiculo) { <span class="item-veiculo">{{ m.veiculoNome }}</span> }
+          <strong>{{ m.nome }}</strong>
+          <span class="texto-apoio">{{ m.tipoManutencaoNome }}</span>
+        </span>
+        <span class="item-lado">
+          <span>{{ valor(m.valor) }}</span>
+          <span class="texto-apoio">{{ data(m.dataRealizacao) }}</span>
+        </span>
+      </button>
+    }
+  </div>
+
+  <div class="so-desktop">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Data</th>
+          @if (mostrarVeiculo) { <th>Veículo</th> }
+          <th>Manutenção</th>
+          @if (!mostrarVeiculo) { <th>Quilometragem</th> }
+          <th class="direita">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of manutencoes; track m.id) {
+          <tr class="clicavel" tabindex="0" (click)="selecionar.emit(m)" (keydown.enter)="selecionar.emit(m)">
+            <td>{{ data(m.dataRealizacao) }}</td>
+            @if (mostrarVeiculo) { <td>{{ m.veiculoNome }}</td> }
+            <td>{{ m.nome }}<br><span class="texto-apoio">{{ m.tipoManutencaoNome }}</span></td>
+            @if (!mostrarVeiculo) { <td>{{ m.quilometragem === null ? '-' : km(m.quilometragem) }}</td> }
+            <td class="direita">{{ valor(m.valor) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,47 +1,54 @@
-import { Component } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../core/services/auth.service';
+import { mensagemErro } from '../../core/utils/erro';
+import { PageHeaderComponent } from '../../shared/page-header.component';
 
 @Component({
   selector: 'app-cadastro-usuario',
   standalone: true,
-  imports: [FormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule,
+    PageHeaderComponent],
   templateUrl: './cadastro-usuario.component.html',
   styleUrl: './cadastro-usuario.component.scss'
 })
 export class CadastroUsuarioComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private avisos = inject(MatSnackBar);
+
   nome = '';
   email = '';
   senha = '';
   erro = '';
-  sucesso = false;
+  mostrarSenha = false;
+  enviando = false;
 
-  constructor(private auth: AuthService, private router: Router) {}
-
-  cadastrar(form: NgForm): void {
+  cadastrar(form: NgForm, campoEmail: NgModel): void {
     this.erro = '';
-
-    if (form.invalid) {
+    if (form.invalid || this.enviando) {
       form.control.markAllAsTouched();
       return;
     }
-
-    this.auth.cadastrar(this.nome, this.email, this.senha).subscribe({
+    this.enviando = true;
+    this.auth.cadastrar(this.nome.trim(), this.email.trim(), this.senha).subscribe({
       next: () => {
-        this.sucesso = true;
-        setTimeout(() => this.router.navigate(['/login']), 1200);
+        this.avisos.open('Conta criada. Entre com seu e-mail e senha.', 'OK', { duration: 5000 });
+        this.router.navigate(['/login']);
       },
-      error: (e) => {
+      error: (e: HttpErrorResponse) => {
+        this.enviando = false;
         if (e.status === 409) {
-          this.erro = 'Este e-mail já está cadastrado.';
-        } else if (e.error?.senha) {
-          this.erro = e.error.senha;
+          campoEmail.control.setErrors({ duplicado: true });
         } else {
-          this.erro = 'Erro ao cadastrar. Verifique os dados.';
+          this.erro = mensagemErro(e, 'Não foi possível criar a conta.');
         }
       }
     });

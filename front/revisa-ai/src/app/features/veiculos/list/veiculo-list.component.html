@@ -1,18 +1,29 @@
-<div class="container">
-  @if (veiculos.length === 0) {
-    <p>Nenhum veículo cadastrado</p>
-  }
+<app-page-header titulo="Veículos">
+  @if (veiculos.length) { <app-menu-adicionar /> }
+</app-page-header>
 
-  @for (v of veiculos; track v.id) {
-    <mat-card class="card" (click)="abrir(v)">
-      <mat-card-content>
-        <strong class="nome">{{ v.nome }}</strong>
-        <div class="linha-info">
-          <span>{{ v.ano }}</span>
-          <span>{{ v.placa }}</span>
-          <span>{{ formatarKm(v.quilometragemAtual) }}</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  }
-</div>
+@if (carregando) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else if (!veiculos.length) {
+  <app-sem-veiculos />
+} @else {
+  <div class="pagina">
+    <div class="grade">
+      @for (v of veiculos; track v.id) {
+        <a class="item cartao" [routerLink]="['/veiculos', v.id]">
+          <span class="item-texto">
+            <strong>{{ v.nome }}</strong>
+            <span class="texto-apoio">{{ v.marca }} {{ v.modelo }} · {{ v.ano }}</span>
+            <span class="rodape">
+              <span class="placa">{{ v.placa }}</span>
+              <span class="texto-apoio">{{ km(v.quilometragemAtual) }}</span>
+            </span>
+          </span>
+          <mat-icon>chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </div>
+
+  <app-menu-adicionar [flutuante]="true" />
+}

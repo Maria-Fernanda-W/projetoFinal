@@ -1,0 +1,31 @@
+<form class="formulario conteudo" (submit)="$event.preventDefault(); salvar()" novalidate>
+  <h2>Atualizar quilometragem</h2>
+  @if (veiculo.dataUltimaQuilometragem) {
+    <p class="texto-apoio">
+      Último registro: {{ km(veiculo.quilometragemAtual) }} em {{ data(veiculo.dataUltimaQuilometragem) }}
+    </p>
+  }
+
+  <mat-form-field>
+    <mat-label>Quilometragem atual</mat-label>
+    <input matInput appNumero="km" inputmode="numeric" [formControl]="campo" required cdkFocusInitial>
+    <mat-icon matSuffix>speed</mat-icon>
+    <mat-error>
+      {{ campo.hasError('min') ? 'Não pode ser menor que o último registro' : 'Campo obrigatório' }}
+    </mat-error>
+  </mat-form-field>
+
+  @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
+
+  <div class="acoes-formulario">
+    <button mat-button type="button" class="so-desktop" (click)="fechar()">Cancelar</button>
+    <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Salvar</button>
+  </div>
+
+  <h3 class="titulo-secao">Histórico de quilometragem</h3>
+  <ul class="lista">
+    @for (registro of historico; track registro.id) {
+      <li><span>{{ data(registro.dataRegistro) }}</span><strong>{{ km(registro.quilometragem) }}</strong></li>
+    }
+  </ul>
+</form>

@@ -1,89 +1,75 @@
-<app-form-header [titulo]="edicao ? 'Editar Manutenção' : 'Cadastro Manutenção'"
-                 [voltarPara]="voltarPara"></app-form-header>
+<app-page-header [titulo]="id ? 'Editar manutenção' : 'Nova manutenção'" [voltar]="voltar" />
 
-<div class="container">
-  <form #form="ngForm" (ngSubmit)="salvar(form)">
-    @if (veiculoFixo) {
-      <mat-form-field appearance="outline">
+<div class="pagina">
+  <form class="formulario cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <div class="campos">
+      <mat-form-field>
         <mat-label>Veículo</mat-label>
-        <input matInput [value]="veiculoNome" disabled>
-      </mat-form-field>
-    } @else {
-      <mat-form-field appearance="outline">
-        <mat-label>Veículo</mat-label>
-        <mat-select [(ngModel)]="veiculoId" name="veiculoId" required #veiculoRef="ngModel">
-          @for (v of veiculos; track v.id) {
-            <mat-option [value]="v.id">{{ v.nome }}</mat-option>
-          }
+        <mat-select formControlName="veiculoId">
+          @for (v of veiculos; track v.id) { <mat-option [value]="v.id">{{ v.nome }}</mat-option> }
         </mat-select>
-        @if (veiculoRef.invalid && (veiculoRef.touched || form.submitted)) {
-          <mat-error>Campo obrigatório</mat-error>
-        }
+        <mat-error>Selecione o veículo</mat-error>
       </mat-form-field>
-    }
 
-    <mat-form-field appearance="outline">
-      <mat-label>Tipo de Manutenção</mat-label>
-      <mat-select [(ngModel)]="tipoManutencaoId" name="tipoManutencaoId" required #tipoRef="ngModel">
-        @for (t of tipos; track t.id) {
-          <mat-option [value]="t.id">{{ t.nome }}</mat-option>
-        }
-      </mat-select>
-      @if (tipoRef.invalid && (tipoRef.touched || form.submitted)) {
-        <mat-error>Campo obrigatório</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Nome</mat-label>
-      <input matInput [(ngModel)]="nome" name="nome" required #nomeRef="ngModel">
-      @if (nomeRef.invalid && (nomeRef.touched || form.submitted)) {
-        <mat-error>Campo obrigatório</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Data</mat-label>
-      <input matInput type="date" [(ngModel)]="dataRealizacao" name="dataRealizacao" required #dataRef="ngModel">
-      @if (dataRef.invalid && (dataRef.touched || form.submitted)) {
-        <mat-error>Campo obrigatório</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Valor</mat-label>
-      <input matInput type="number" step="0.01" [(ngModel)]="valor" name="valor" required min="0" #valorRef="ngModel">
-      @if (valorRef.invalid && (valorRef.touched || form.submitted)) {
-        <mat-error>Campo obrigatório</mat-error>
-      }
-    </mat-form-field>
-
-    @if (!edicao) {
-      <mat-form-field appearance="outline">
-        <mat-label>Quilometragem</mat-label>
-        <input matInput type="number" [(ngModel)]="quilometragem" name="quilometragem" min="0">
+      <mat-form-field>
+        <mat-label>Tipo de manutenção</mat-label>
+        <mat-select formControlName="tipoManutencaoId">
+          @for (t of tipos; track t.id) { <mat-option [value]="t.id">{{ t.nome }}</mat-option> }
+        </mat-select>
+        <mat-error>Selecione o tipo</mat-error>
       </mat-form-field>
-    }
 
-    <mat-form-field appearance="outline">
-      <mat-label>Local</mat-label>
-      <input matInput [(ngModel)]="localRealizado" name="localRealizado">
-    </mat-form-field>
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="150">
+        <mat-error>Campo obrigatório</mat-error>
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Observação</mat-label>
-      <textarea matInput [(ngModel)]="observacoes" name="observacoes" rows="3"></textarea>
-    </mat-form-field>
+      <mat-form-field>
+        <mat-label>Data</mat-label>
+        <input matInput formControlName="dataRealizacao" [matDatepicker]="calendario" [max]="hoje"
+               placeholder="dd/mm/aaaa">
+        <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+        <mat-datepicker #calendario />
+        <mat-error>
+          {{ form.controls.dataRealizacao.hasError('matDatepickerMax') ? 'A data não pode ser futura'
+             : 'Informe uma data válida' }}
+        </mat-error>
+      </mat-form-field>
 
-    @if (erro) {
-      <p class="erro">{{ erro }}</p>
-    }
+      <mat-form-field>
+        <mat-label>Valor</mat-label>
+        <input matInput appNumero="moeda" inputmode="decimal" formControlName="valor" required>
+        <mat-error>Informe o valor (use 0 se não houve custo)</mat-error>
+      </mat-form-field>
 
-    <div class="botoes">
-      @if (edicao) {
-        <button mat-stroked-button color="warn" type="button" (click)="excluir()">Excluir</button>
+      @if (!id) {
+        <mat-form-field>
+          <mat-label>Quilometragem</mat-label>
+          <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragem">
+          <mat-error>{{ form.controls.quilometragem.getError('servidor') }}</mat-error>
+        </mat-form-field>
       }
-      <button mat-raised-button color="primary" type="submit">{{ edicao ? 'Salvar' : 'Cadastrar' }}</button>
+
+      <mat-form-field>
+        <mat-label>Local</mat-label>
+        <input matInput formControlName="localRealizado" maxlength="150">
+      </mat-form-field>
+
+      <mat-form-field class="largura-total">
+        <mat-label>Observação</mat-label>
+        <textarea matInput formControlName="observacoes" rows="2" maxlength="255"></textarea>
+      </mat-form-field>
+    </div>
+
+    @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
+
+    <div class="acoes-formulario">
+      @if (id) { <button mat-stroked-button type="button" class="perigo" (click)="excluir()">Excluir</button> }
+      <a mat-button class="so-desktop" [routerLink]="voltar">Cancelar</a>
+      <button mat-flat-button type="submit" class="principal" [disabled]="salvando">
+        {{ id ? 'Salvar' : 'Cadastrar' }}
+      </button>
     </div>
   </form>
 </div>

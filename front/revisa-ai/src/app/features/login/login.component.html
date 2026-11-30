@@ -1,33 +1,35 @@
-<div class="container">
-  <h1>RevisaAi</h1>
-  <form #form="ngForm" (ngSubmit)="entrar(form)">
-    <mat-form-field appearance="outline">
-      <mat-label>E-mail</mat-label>
-      <input matInput type="email" [(ngModel)]="email" name="email" required email #emailRef="ngModel">
-      @if (emailRef.invalid && (emailRef.touched || form.submitted)) {
-        <mat-error>
-          @if (emailRef.errors?.['required']) { Campo obrigatório }
-          @if (emailRef.errors?.['email']) { E-mail inválido }
-        </mat-error>
-      }
-    </mat-form-field>
+<div class="acesso">
+  <section class="apresentacao">
+    <span class="logo"><mat-icon>build</mat-icon></span>
+    <h1>RevisaAi</h1>
+    <p>Suas manutenções em dia</p>
+  </section>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Senha</mat-label>
-      <input matInput type="password" [(ngModel)]="senha" name="senha" required #senhaRef="ngModel">
-      @if (senhaRef.invalid && (senhaRef.touched || form.submitted)) {
+  <section class="painel">
+    <form class="formulario caixa" #form="ngForm" (ngSubmit)="entrar(form)" novalidate>
+      <h2 class="so-desktop">Entrar</h2>
+
+      <mat-form-field>
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" name="email" autocomplete="email" [(ngModel)]="email" required email>
+        <mat-error>Informe um e-mail válido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Senha</mat-label>
+        <input matInput [type]="mostrarSenha ? 'text' : 'password'" name="senha" autocomplete="current-password"
+               [(ngModel)]="senha" required>
+        <button mat-icon-button matSuffix type="button" (click)="mostrarSenha = !mostrarSenha"
+                [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">
+          <mat-icon>{{ mostrarSenha ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
         <mat-error>Campo obrigatório</mat-error>
-      }
-    </mat-form-field>
+      </mat-form-field>
 
-    @if (erro) {
-      <p class="erro">{{ erro }}</p>
-    }
+      @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
 
-    <button mat-filled-button color="primary" type="submit">Entrar</button>
-  </form>
-
-  <p class="link-voltar">
-    Não tem conta? <a routerLink="/cadastro">Criar Conta</a>
-  </p>
+      <button mat-flat-button type="submit" [disabled]="enviando">Entrar</button>
+      <a mat-button routerLink="/cadastro">Criar conta</a>
+    </form>
+  </section>
 </div>

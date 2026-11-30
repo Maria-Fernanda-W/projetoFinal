@@ -1,0 +1,33 @@
+<div class="cartao">
+  <div class="cartao-topo">
+    <button mat-icon-button aria-label="Mês anterior" (click)="mudarMes(-1)"><mat-icon>chevron_left</mat-icon></button>
+    <h2 class="titulo-secao" aria-live="polite">{{ titulo }}</h2>
+    <button mat-icon-button aria-label="Próximo mês" (click)="mudarMes(1)"><mat-icon>chevron_right</mat-icon></button>
+  </div>
+
+  <div class="grade">
+    @for (dia of semana; track $index) {
+      <span class="semana"><span class="so-mobile">{{ dia[0] }}</span><span class="so-desktop">{{ dia[1] }}</span></span>
+    }
+    @for (dia of dias; track $index) {
+      @if (dia) {
+        <button type="button" class="dia" [class.hoje]="dia.iso === hoje" [class.selecionado]="dia.iso === selecionado"
+                [attr.aria-label]="dia.rotulo" [attr.aria-pressed]="dia.iso === selecionado"
+                (click)="selecionar.emit(dia.iso)">
+          <span class="numero">{{ dia.numero }}</span>
+          @if (dia.itens.length) {
+            <span class="ponto so-mobile" [class.atrasado]="dia.atrasado"></span>
+          }
+          @for (item of dia.itens.slice(0, 2); track item.id) {
+            <span class="evento so-desktop" [class.atrasado]="item.atrasada">{{ item.tipoManutencaoNome }}</span>
+          }
+          @if (dia.itens.length > 2) {
+            <span class="mais so-desktop">+{{ dia.itens.length - 2 }}</span>
+          }
+        </button>
+      } @else {
+        <span></span>
+      }
+    }
+  </div>
+</div>

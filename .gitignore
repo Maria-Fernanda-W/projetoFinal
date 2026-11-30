@@ -1,0 +1,17 @@
+# IDE
+.idea/
+*.iml
+
+# Senhas e configurações locais
+.env
+
+# Back (Maven)
+target/
+
+# Front (Angular)
+node_modules/
+dist/
+.angular/
+
+# Python
+__pycache__/testes/

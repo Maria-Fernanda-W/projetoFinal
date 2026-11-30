@@ -1,0 +1,18 @@
+.alternador { width: 100%; --mat-standard-button-toggle-shape: 999px; }
+.alternador mat-button-toggle { flex: 1; }
+.calendario-colunas, .grupos, .dia, .grupos section { display: flex; flex-direction: column; gap: 8px; }
+.calendario-colunas, .grupos { gap: 12px; }
+.atrasadas { color: var(--mat-sys-error); }
+.grupos section.vazio { display: none; }
+
+@media (max-width: 959.98px) {
+  .titulo-secao { font-weight: 400; color: var(--mat-sys-on-surface-variant); }
+  .titulo-secao.atrasadas { color: var(--mat-sys-error); }
+}
+
+@media (min-width: 960px) {
+  .alternador { width: 280px; }
+  .calendario-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .grupos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .grupos section.vazio { display: flex; }
+}

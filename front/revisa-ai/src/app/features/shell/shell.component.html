@@ -1,52 +1,68 @@
-<div class="shell">
-  <mat-toolbar color="primary" class="topo">
-    <button mat-icon-button><mat-icon>person</mat-icon></button>
-    <span class="titulo">{{ titulo }}</span>
-    <button mat-icon-button [matMenuTriggerFor]="menuUsuario">
-      <mat-icon>menu</mat-icon>
-    </button>
-    <mat-menu #menuUsuario="matMenu">
-      <button mat-menu-item (click)="sair()">
-        <mat-icon>logout</mat-icon>
-        <span>Sair</span>
-      </button>
-    </mat-menu>
-  </mat-toolbar>
+<mat-sidenav-container class="shell">
+  <!-- Menu do celular -->
+  <mat-sidenav position="end" mode="over" class="gaveta"
+               [opened]="layout.menuAberto()" (closedStart)="layout.menuAberto.set(false)">
+    <div class="gaveta-usuario">
+      <span class="avatar">{{ sigla }}</span>
+      <strong>{{ nome }}</strong>
+      <span class="texto-apoio">{{ email }}</span>
+    </div>
+    <nav class="menu">
+      <a class="menu-item" routerLink="/tipos"><mat-icon>build</mat-icon>Tipos de manutenção</a>
+      <label class="menu-item">
+        <mat-icon>notifications</mat-icon><span class="cresce">Notificações</span>
+        <mat-slide-toggle hideIcon aria-label="Notificações" [checked]="notificacoes.ativas()"
+                          (change)="alternarNotificacoes($event)" />
+      </label>
+      <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar histórico</button>
+      <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
+    </nav>
+  </mat-sidenav>
 
-  <div class="conteudo">
-    <router-outlet></router-outlet>
-  </div>
+  <mat-sidenav-content class="area">
+    <!-- Barra lateral do notebook -->
+    <aside class="lateral">
+      <a class="marca" routerLink="/inicio"><span class="marca-logo"><mat-icon>build</mat-icon></span>RevisaAi</a>
+      <nav class="menu" aria-label="Navegação principal">
+        @for (aba of abas; track aba.id) {
+          <a class="menu-item" [class.ativo]="navAtivo === aba.id" [routerLink]="aba.rota">
+            <mat-icon>{{ aba.icone }}</mat-icon>{{ aba.rotulo }}
+          </a>
+        }
+        <a class="menu-item" [class.ativo]="navAtivo === 'tipos'" routerLink="/tipos">
+          <mat-icon>build</mat-icon>Tipos de manutenção
+        </a>
+      </nav>
+      <nav class="menu rodape">
+        <label class="menu-item">
+          <mat-icon>notifications</mat-icon><span class="cresce">Notificações</span>
+          <mat-slide-toggle hideIcon aria-label="Notificações" [checked]="notificacoes.ativas()"
+                            (change)="alternarNotificacoes($event)" />
+        </label>
+        <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar histórico</button>
+        <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
+      </nav>
+      <div class="usuario">
+        <span class="avatar">{{ sigla }}</span>
+        <span class="item-texto">
+          <strong>{{ nome }}</strong>
+          <span class="texto-apoio">{{ email }}</span>
+        </span>
+      </div>
+    </aside>
 
-  <button mat-fab color="primary" class="fab" [matMenuTriggerFor]="menuAdicionar">
-    <mat-icon>add</mat-icon>
-  </button>
-  <mat-menu #menuAdicionar="matMenu">
-    <button mat-menu-item (click)="novoVeiculo()">
-      <mat-icon>directions_car</mat-icon>
-      <span>Veículo</span>
-    </button>
-    <button mat-menu-item (click)="novaManutencao()">
-      <mat-icon>build</mat-icon>
-      <span>Manutenção</span>
-    </button>
-    <button mat-menu-item disabled>
-      <mat-icon>calendar_month</mat-icon>
-      <span>Agenda</span>
-    </button>
-  </mat-menu>
+    <main class="conteudo">
+      <router-outlet />
+    </main>
 
-  <nav class="tabs">
-    <a routerLink="/inicio" routerLinkActive="ativo">
-      <mat-icon>home</mat-icon>
-      <span class="rotulo">Início</span>
-    </a>
-    <a routerLink="/veiculos" routerLinkActive="ativo">
-      <mat-icon>directions_car</mat-icon>
-      <span class="rotulo">Veículos</span>
-    </a>
-    <a routerLink="/agenda" routerLinkActive="ativo">
-      <mat-icon>calendar_month</mat-icon>
-      <span class="rotulo">Agenda</span>
-    </a>
-  </nav>
-</div>
+    @if (principal) {
+      <nav class="abas" aria-label="Navegação principal">
+        @for (aba of abas; track aba.id) {
+          <a [routerLink]="aba.rota" [class.ativo]="navAtivo === aba.id">
+            <span class="indicador"><mat-icon>{{ aba.icone }}</mat-icon></span>{{ aba.rotulo }}
+          </a>
+        }
+      </nav>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>

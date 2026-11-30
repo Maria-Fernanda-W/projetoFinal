@@ -33,6 +33,19 @@ public class AgendaController {
         return ResponseEntity.ok(service.converter(usuarioId, id, dto));
     }
 
+    @GetMapping
+    public ResponseEntity<List<AgendaRespostaDTO>> listarTodosPendentes(Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        return ResponseEntity.ok(service.listarPendentesPorUsuario(usuarioId));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id, Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        service.excluir(usuarioId, id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/veiculo/{veiculoId}")
     public ResponseEntity<List<AgendaRespostaDTO>> listarPendentes(@PathVariable Long veiculoId,
                                                                    Authentication authentication) {

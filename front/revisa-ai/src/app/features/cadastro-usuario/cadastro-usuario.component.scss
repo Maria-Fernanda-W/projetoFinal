@@ -1,13 +1,14 @@
-.container{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  max-width: 500px;
-}
+.cadastro { min-height: 100vh; min-height: 100dvh; }
+app-page-header { display: block; }
+.caixa { gap: 8px; max-width: 480px; margin: 0 auto; padding: 4px 16px 24px; }
 
-.link-voltar {
-  text-align: center;
-  margin-top: 16px;
-  font-size: 0.9em;
+@media (min-width: 960px) {
+  .cadastro { display: flex; }
+  .apresentacao { display: flex; flex-direction: column; flex: 0 0 44%; align-items: center; justify-content: center; gap: 4px; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
+  .logo { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 20px; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+  .logo mat-icon { width: 48px; height: 48px; font-size: 48px; }
+  .nome-app { margin-top: 12px; font: 600 28px/36px 'Poppins', sans-serif; }
+  .painel { display: flex; flex: 1; align-items: center; justify-content: center; }
+  .caixa { width: 440px; padding: 32px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 16px; background: var(--mat-sys-surface-container-lowest); }
+  h1 { margin-bottom: 8px; font: 500 20px/28px 'Poppins', sans-serif; }
 }

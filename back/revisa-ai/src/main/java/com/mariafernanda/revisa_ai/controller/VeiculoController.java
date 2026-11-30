@@ -46,4 +46,20 @@ public class VeiculoController {
         veiculoService.deletar(usuarioId, id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{id}/quilometragem")
+    public ResponseEntity<VeiculoRespostaDTO> atualizarQuilometragem(@PathVariable Long id,
+                                                                     @Valid @RequestBody QuilometragemDTO dto,
+                                                                     Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(veiculoService.atualizarQuilometragem(usuarioId, id, dto.quilometragem()));
+    }
+
+    @GetMapping("/{id}/quilometragem")
+    public ResponseEntity<List<QuilometragemRespostaDTO>> listarQuilometragem(@PathVariable Long id,
+                                                                              Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        return ResponseEntity.ok(veiculoService.listarQuilometragem(usuarioId, id));
+    }
 }

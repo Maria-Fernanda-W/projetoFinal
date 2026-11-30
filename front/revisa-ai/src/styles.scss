@@ -1,92 +1,169 @@
-/* You can add global styles to this file, and also import other style files */
 @use '@angular/material' as mat;
-
-* {
-  box-sizing: border-box;
-}
 
 html {
   color-scheme: light;
+
+  // Cores de aviso, que não fazem parte do tema do Material (iguais às do protótipo).
+  --app-aviso-fundo: #ffdf9e;
+  --app-aviso-texto: #5c4300;
+
   @include mat.theme((
-    color: mat.$azure-palette,
-    typography: 'Poppins, sans-serif',
+    color: (theme-type: light, primary: mat.$azure-palette),
+    typography: 'Poppins',
     density: 0,
   ));
 }
 
-html, body {
-  height: 100%;
-  font-family: 'Poppins', sans-serif;
-}
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
 
 body {
   margin: 0;
-
-  background: #fafafa;
-  color: #222;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-family: 'Poppins', sans-serif;
 }
 
-.container {
-  //max-width: 480px;
-  width: 100%;
-  height: 100%;
-  margin: 0 auto;
-  padding: 20px;
+h1, h2, h3, p { margin: 0; }
+
+a { color: var(--mat-sys-primary); }
+
+/* Visibilidade por tamanho de tela */
+@media (max-width: 959.98px) {
+  .so-desktop { display: none !important; }
+}
+@media (min-width: 960px) {
+  .so-mobile { display: none !important; }
 }
 
-form {
+/* Página */
+.pagina {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 100%;
+  gap: 12px;
+  padding: 4px 16px 104px;
+}
+@media (min-width: 960px) {
+  .pagina { gap: 24px; padding: 8px 40px 40px; }
 }
 
-input {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1em;
+.duas-colunas { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 960px) {
+  .duas-colunas { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; }
 }
 
-button {
-  padding: 10px;
-  background: #333;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1em;
-
-  &:hover {
-    background: #555;
-  }
+/* Cartões */
+.cartao {
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  padding: 12px 16px;
 }
+.cartao-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.titulo-secao { font: 600 15px/22px 'Poppins', sans-serif; }
+.texto-apoio { color: var(--mat-sys-on-surface-variant); font-size: 13px; line-height: 18px; }
 
-.erro {
-  color: #c0392b;
-  font-size: 0.9em;
-  margin: 0;
-}
-
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 10px;
-}
-
-.fab {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #333;
-  color: white;
+/* Itens de lista */
+.item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 24px;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
 }
+button.item { cursor: pointer; }
+.lista > * + * { border-top: 1px solid var(--mat-sys-outline-variant); }
+.item-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+.item-icone.erro { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+.item-icone.aviso { background: var(--app-aviso-fundo); color: var(--app-aviso-texto); }
+.item-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.item-texto strong { font-weight: 500; font-size: 14px; line-height: 20px; }
+.item-lado { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 14px; }
+
+/* Selos */
+.selo {
+  align-self: flex-start;
+  text-wrap: balance;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.selo.erro { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+.selo.aviso { background: var(--app-aviso-fundo); color: var(--app-aviso-texto); }
+.selo.cinza { background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface-variant); }
+
+/* Tabelas (usadas no notebook) */
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th, .tabela td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--mat-sys-outline-variant); vertical-align: middle; }
+.tabela th { font-size: 12px; font-weight: 500; color: var(--mat-sys-on-surface-variant); }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tr.clicavel { cursor: pointer; }
+.tabela tr.clicavel:hover, .tabela tr.clicavel:focus-visible { background: var(--mat-sys-surface-container); }
+.tabela .direita { text-align: right; white-space: nowrap; }
+
+/* Formulários */
+.formulario { display: flex; flex-direction: column; width: 100%; }
+.campos { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 16px; row-gap: 4px; }
+.campos mat-form-field { width: 100%; }
+.acoes-formulario { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.acoes-formulario .principal { flex: 1; }
+.mensagem-erro { color: var(--mat-sys-error); font-size: 13px; margin-bottom: 8px; }
+@media (min-width: 960px) {
+  .formulario.cartao { padding: 32px; }
+  .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campos .largura-total { grid-column: 1 / -1; }
+  .acoes-formulario .principal { flex: 0 0 240px; }
+}
+@media (max-width: 959.98px) {
+  .formulario.cartao { background: transparent; border: 0; padding: 4px 0 0; }
+}
+
+/* Variações de botão */
+.mat-mdc-unelevated-button.tonal {
+  --mdc-filled-button-container-color: var(--mat-sys-secondary-container);
+  --mdc-filled-button-label-text-color: var(--mat-sys-on-secondary-container);
+}
+.mat-mdc-outlined-button.perigo {
+  --mdc-outlined-button-label-text-color: var(--mat-sys-error);
+  --mdc-outlined-button-outline-color: var(--mat-sys-error);
+}
+.mat-mdc-button.perigo { --mdc-text-button-label-text-color: var(--mat-sys-error); }
+.botao-largo { width: 100%; }
+
+/* Botões principais dos formulários e do detalhe do veículo */
+.formulario button[type='submit'], .acoes-formulario .principal, .botao-largo.tonal { height: 48px; }
+
+/* Estado vazio e carregamento */
+.estado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 24px; text-align: center; }
+.estado-icone { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+.estado-icone mat-icon { width: 48px; height: 48px; font-size: 48px; }
+.estado p { max-width: 440px; }
+
+.fab-flutuante { position: fixed !important; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; }
+
+.item.cartao { padding: 12px; background: var(--mat-sys-surface-container-lowest); border: 1px solid var(--mat-sys-outline-variant); }
+.item .selo { margin-top: 2px; }
+.item-veiculo { color: var(--mat-sys-primary); font-size: 12px; line-height: 16px; }
+.maiusculas { text-transform: uppercase; }
+
+/* Alternador Calendário/Lista: marca e texto centralizados */
+.alternador .mat-button-toggle-button { display: flex; align-items: center; justify-content: center; }

@@ -74,10 +74,29 @@ public class AgendaService {
                 .toList();
     }
 
+    public List<AgendaRespostaDTO> listarPendentesPorUsuario(Long usuarioId) {
+        return agendaRepository.findByVeiculoUsuarioIdAndStatus(usuarioId, StatusAgenda.PENDENTE).stream()
+                .map(this::paraDTO)
+                .toList();
+    }
+
+    /** Exclui um agendamento ainda não concluído. */
+    public void excluir(Long usuarioId, Long id) {
+        Agenda agenda = agendaRepository.findById(id)
+                .orElseThrow(() -> new AgendaNaoEncontradaException(id));
+        veiculoService.validarPropriedade(agenda.getVeiculo(), usuarioId);
+        if (agenda.getStatus() == StatusAgenda.CONCLUIDA) {
+            throw new AgendaJaConcluidaException(id);
+        }
+        agendaRepository.delete(agenda);
+    }
+
     private AgendaRespostaDTO paraDTO(Agenda a) {
         return new AgendaRespostaDTO(
                 a.getId(),
                 a.getVeiculo().getId(),
+                a.getVeiculo().getNome(),
+                a.getTipoManutencao().getId(),
                 a.getTipoManutencao().getNome(),
                 a.getDataAlvo(),
                 a.getQuilometragemAlvo(),

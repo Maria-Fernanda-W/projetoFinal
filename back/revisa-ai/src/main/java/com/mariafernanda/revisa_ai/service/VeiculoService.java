@@ -18,59 +18,56 @@ public class VeiculoService {
     private final VeiculoRepository veiculoRepository;
     private final UsuarioRepository usuarioRepository;
     private final HistoricoQuilometragemRepository historicoRepository;
+    private final ManutencaoRepository manutencaoRepository;
+    private final AgendaRepository agendaRepository;
 
     @Transactional
     public VeiculoRespostaDTO cadastrar(Long usuarioId, VeiculoCadastroDTO dto) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
 
-        if (veiculoRepository.findByPlaca(dto.placa()).isPresent()) {
-            throw new PlacaJaCadastradaException(dto.placa());
+        String placa = normalizarPlaca(dto.placa());
+        if (veiculoRepository.findByPlaca(placa).isPresent()) {
+            throw new PlacaJaCadastradaException(placa);
         }
 
         Veiculo veiculo = new Veiculo();
         veiculo.setUsuario(usuario);
-        veiculo.setNome(dto.nome());
-        veiculo.setPlaca(dto.placa());
-        veiculo.setMarca(dto.marca());
-        veiculo.setModelo(dto.modelo());
-        veiculo.setAno(dto.ano());
+        preencher(veiculo, dto.nome(), placa, dto.marca(), dto.modelo(), dto.ano());
         Veiculo salvo = veiculoRepository.save(veiculo);
 
-        HistoricoQuilometragem historico = new HistoricoQuilometragem();
-        historico.setVeiculo(salvo);
-        historico.setQuilometragem(dto.quilometragemInicial());
-        historico.setDataRegistro(LocalDateTime.now());
-        historicoRepository.save(historico);
+        registrarQuilometragem(salvo, dto.quilometragemInicial());
 
-        return new VeiculoRespostaDTO(salvo.getId(), salvo.getNome(), salvo.getPlaca(), salvo.getMarca(),
-                salvo.getModelo(), salvo.getAno(), dto.quilometragemInicial());
+        return paraDTO(salvo);
     }
 
+    @Transactional
     public VeiculoRespostaDTO alterar(Long usuarioId, Long id, VeiculoAlteracaoDTO dto) {
-        Veiculo veiculo = veiculoRepository.findById(id)
-                .orElseThrow(() -> new VeiculoNaoEncontradoException(id));
+        Veiculo veiculo = buscarDoUsuario(usuarioId, id);
 
-        validarPropriedade(veiculo, usuarioId);
+        String placa = normalizarPlaca(dto.placa());
+        veiculoRepository.findByPlaca(placa)
+                .filter(outro -> !outro.getId().equals(id))
+                .ifPresent(outro -> {
+                    throw new PlacaJaCadastradaException(placa);
+                });
 
-        veiculo.setNome(dto.nome());
-        veiculo.setPlaca(dto.placa());
-        veiculo.setMarca(dto.marca());
-        veiculo.setModelo(dto.modelo());
-        veiculo.setAno(dto.ano());
-        Veiculo salvo = veiculoRepository.save(veiculo);
-
-        Integer kmAtual = buscarQuilometragemAtual(id);
-        return new VeiculoRespostaDTO(salvo.getId(), salvo.getNome(), salvo.getPlaca(), salvo.getMarca(),
-                salvo.getModelo(), salvo.getAno(), kmAtual);
+        preencher(veiculo, dto.nome(), placa, dto.marca(), dto.modelo(), dto.ano());
+        return paraDTO(veiculoRepository.save(veiculo));
     }
 
+    /** Remove o veículo junto com a agenda, as manutenções e o histórico de quilometragem dele. */
+    @Transactional
     public void deletar(Long usuarioId, Long id) {
-        Veiculo veiculo = veiculoRepository.findById(id)
-                .orElseThrow(() -> new VeiculoNaoEncontradoException(id));
+        Veiculo veiculo = buscarDoUsuario(usuarioId, id);
 
-        validarPropriedade(veiculo, usuarioId);
-
+        // A ordem importa: a agenda referencia manutenções, e todos referenciam o veículo.
+        agendaRepository.deleteAll(agendaRepository.findByVeiculoId(id));
+        agendaRepository.flush();
+        manutencaoRepository.deleteAll(manutencaoRepository.findByVeiculoIdOrderByDataRealizacaoDesc(id));
+        manutencaoRepository.flush();
+        historicoRepository.deleteAll(historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id));
+        historicoRepository.flush();
         veiculoRepository.delete(veiculo);
     }
 
@@ -78,10 +75,32 @@ public class VeiculoService {
         if (!usuarioIdAutenticado.equals(usuarioIdConsultado)) {
             throw new AcessoNegadoException();
         }
-
         return veiculoRepository.findByUsuarioId(usuarioIdConsultado).stream()
-                .map(v -> new VeiculoRespostaDTO(v.getId(), v.getNome(), v.getPlaca(), v.getMarca(),
-                        v.getModelo(), v.getAno(), buscarQuilometragemAtual(v.getId())))
+                .map(this::paraDTO)
+                .toList();
+    }
+
+    /** RF08: atualização da quilometragem informada pelo usuário. */
+    @Transactional
+    public VeiculoRespostaDTO atualizarQuilometragem(Long usuarioId, Long id, Integer quilometragem) {
+        Veiculo veiculo = buscarDoUsuario(usuarioId, id);
+
+        int atual = historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(id)
+                .map(HistoricoQuilometragem::getQuilometragem)
+                .orElse(0);
+        if (quilometragem < atual) {
+            throw new QuilometragemInvalidaException(quilometragem, atual);
+        }
+
+        registrarQuilometragem(veiculo, quilometragem);
+        return paraDTO(veiculo);
+    }
+
+    /** RF14: histórico de quilometragem, do registro mais recente para o mais antigo. */
+    public List<QuilometragemRespostaDTO> listarQuilometragem(Long usuarioId, Long id) {
+        buscarDoUsuario(usuarioId, id);
+        return historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id).stream()
+                .map(h -> new QuilometragemRespostaDTO(h.getId(), h.getQuilometragem(), h.getDataRegistro()))
                 .toList();
     }
 
@@ -91,9 +110,37 @@ public class VeiculoService {
         }
     }
 
-    private Integer buscarQuilometragemAtual(Long veiculoId) {
-        return historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(veiculoId)
-                .map(HistoricoQuilometragem::getQuilometragem)
-                .orElse(0);
+    private Veiculo buscarDoUsuario(Long usuarioId, Long id) {
+        Veiculo veiculo = veiculoRepository.findById(id)
+                .orElseThrow(() -> new VeiculoNaoEncontradoException(id));
+        validarPropriedade(veiculo, usuarioId);
+        return veiculo;
+    }
+
+    private void preencher(Veiculo veiculo, String nome, String placa, String marca, String modelo, Integer ano) {
+        veiculo.setNome(nome.trim());
+        veiculo.setPlaca(placa);
+        veiculo.setMarca(marca.trim());
+        veiculo.setModelo(modelo.trim());
+        veiculo.setAno(ano);
+    }
+
+    private String normalizarPlaca(String placa) {
+        return placa.trim().toUpperCase();
+    }
+
+    private void registrarQuilometragem(Veiculo veiculo, Integer quilometragem) {
+        HistoricoQuilometragem historico = new HistoricoQuilometragem();
+        historico.setVeiculo(veiculo);
+        historico.setQuilometragem(quilometragem);
+        historico.setDataRegistro(LocalDateTime.now());
+        historicoRepository.save(historico);
+    }
+
+    private VeiculoRespostaDTO paraDTO(Veiculo v) {
+        var ultimo = historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(v.getId());
+        return new VeiculoRespostaDTO(v.getId(), v.getNome(), v.getPlaca(), v.getMarca(), v.getModelo(), v.getAno(),
+                ultimo.map(HistoricoQuilometragem::getQuilometragem).orElse(0),
+                ultimo.map(HistoricoQuilometragem::getDataRegistro).orElse(null));
     }
 }

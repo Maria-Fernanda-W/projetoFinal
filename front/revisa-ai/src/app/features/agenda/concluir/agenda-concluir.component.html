@@ -1,0 +1,71 @@
+<app-page-header titulo="Concluir manutenção" [voltar]="['/agenda']" />
+
+@if (!item) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else {
+  <div class="pagina">
+    <form class="formulario cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <p class="planejamento"><mat-icon>event</mat-icon>{{ planejamento }}</p>
+
+      <div class="campos">
+        <mat-form-field>
+          <mat-label>Veículo</mat-label>
+          <input matInput [value]="item.veiculoNome" disabled>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Tipo de manutenção</mat-label>
+          <input matInput [value]="item.tipoManutencaoNome" disabled>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" maxlength="150">
+          <mat-error>Campo obrigatório</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Data</mat-label>
+          <input matInput formControlName="dataRealizacao" [matDatepicker]="calendario" [max]="hoje"
+                 placeholder="dd/mm/aaaa">
+          <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+          <mat-datepicker #calendario />
+          <mat-error>
+            {{ form.controls.dataRealizacao.hasError('matDatepickerMax') ? 'A data não pode ser futura'
+               : 'Informe uma data válida' }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Valor</mat-label>
+          <input matInput appNumero="moeda" inputmode="decimal" formControlName="valor" required>
+          <mat-error>Informe o valor (use 0 se não houve custo)</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Quilometragem</mat-label>
+          <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragem">
+          <mat-error>{{ form.controls.quilometragem.getError('servidor') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Local</mat-label>
+          <input matInput formControlName="localRealizado" maxlength="150">
+        </mat-form-field>
+
+        <mat-form-field class="largura-total">
+          <mat-label>Observação</mat-label>
+          <textarea matInput formControlName="observacoes" rows="2" maxlength="255"></textarea>
+        </mat-form-field>
+      </div>
+
+      @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
+
+      <div class="acoes-formulario">
+        <a mat-button class="so-desktop" routerLink="/agenda">Cancelar</a>
+        <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Concluir e registrar</button>
+      </div>
+      <button mat-button type="button" class="perigo excluir" (click)="excluir()">Excluir agendamento</button>
+    </form>
+  </div>
+}

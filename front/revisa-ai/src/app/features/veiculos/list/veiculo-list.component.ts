@@ -1,30 +1,42 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { VeiculoService } from '../../../core/services/veiculo.service';
+import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { Veiculo } from '../../../core/models/veiculo.model';
+import { VeiculoService } from '../../../core/services/veiculo.service';
+import { formatarKm } from '../../../core/utils/formato';
+import { EstadoComponent } from '../../../shared/estado.component';
+import { MenuAdicionarComponent } from '../../../shared/menu-adicionar.component';
+import { PageHeaderComponent } from '../../../shared/page-header.component';
+import { SemVeiculosComponent } from '../../../shared/sem-veiculos.component';
 
 @Component({
   selector: 'app-veiculo-list',
   standalone: true,
-  imports: [MatCardModule],
+  imports: [RouterLink, MatIconModule, EstadoComponent, MenuAdicionarComponent, PageHeaderComponent,
+    SemVeiculosComponent],
   templateUrl: './veiculo-list.component.html',
   styleUrl: './veiculo-list.component.scss'
 })
 export class VeiculoListComponent implements OnInit {
-  veiculos: Veiculo[] = [];
+  private service = inject(VeiculoService);
 
-  constructor(private veiculoService: VeiculoService, private router: Router) {}
+  veiculos: Veiculo[] = [];
+  carregando = true;
+  erro = '';
+  km = formatarKm;
 
   ngOnInit(): void {
-    this.veiculoService.listar().subscribe(veiculos => this.veiculos = veiculos);
+    this.carregar();
   }
 
-  formatarKm(km: number): string {
-    return km.toLocaleString('pt-BR') + 'km';
-  }
-
-  abrir(veiculo: Veiculo): void {
-    this.router.navigate(['/veiculos', veiculo.id]);
+  carregar(): void {
+    this.erro = '';
+    this.service.listar().subscribe({
+      next: veiculos => {
+        this.veiculos = veiculos;
+        this.carregando = false;
+      },
+      error: () => this.erro = 'Não foi possível carregar os veículos.'
+    });
   }
 }

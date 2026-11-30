@@ -32,7 +32,7 @@ public class UsuarioService {
     }
 
     public LoginRespostaDTO login(LoginDTO dto) {
-        Usuario usuario = (Usuario) usuarioRepository.findByEmail(dto.email())
+        Usuario usuario = usuarioRepository.findByEmail(dto.email())
                 .orElseThrow(CredenciaisInvalidasException::new);
 
         if (!passwordEncoder.matches(dto.senha(), usuario.getSenha())) {

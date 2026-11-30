@@ -1,0 +1,24 @@
+.cabecalho {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 8px;
+  background: var(--mat-sys-surface);
+}
+
+h1 {
+  overflow: hidden;
+  font: 500 20px/28px 'Poppins', sans-serif;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acoes { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+
+@media (min-width: 960px) {
+  .cabecalho { display: flex; gap: 16px; min-height: 104px; padding: 24px 40px 16px; }
+  .cabecalho.principal .lado { display: none; }
+  h1 { flex: 1; font: 600 28px/36px 'Poppins', sans-serif; text-align: left; }
+}

@@ -1,93 +1,95 @@
-import { Component, OnInit } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { VeiculoService } from '../../../core/services/veiculo.service';
-import { FormHeaderComponent } from '../../../shared/form-header/form-header.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TabMemoryService } from '../../../core/services/tab-memory.service';
+import { VeiculoService } from '../../../core/services/veiculo.service';
+import { mensagemErro } from '../../../core/utils/erro';
+import { NumeroDirective } from '../../../shared/numero.directive';
+import { PageHeaderComponent } from '../../../shared/page-header.component';
+
+const COM_TEXTO = [Validators.required, Validators.pattern(/.*\S.*/)];
 
 @Component({
   selector: 'app-veiculo-form',
   standalone: true,
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, FormHeaderComponent],
-  templateUrl: './veiculo-form.component.html',
-  styleUrl: './veiculo-form.component.scss'
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, NumeroDirective,
+    PageHeaderComponent],
+  templateUrl: './veiculo-form.component.html'
 })
 export class VeiculoFormComponent implements OnInit {
-  edicao = false;
-  veiculoId: number | null = null;
-  voltarPara: any[] = ['/veiculos'];
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private service = inject(VeiculoService);
+  private avisos = inject(MatSnackBar);
+  private tabMemory = inject(TabMemoryService);
 
-  nome = '';
-  placa = '';
-  marca = '';
-  modelo = '';
-  ano: number | null = null;
-  quilometragemInicial: number | null = null;
+  readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
+  readonly anoMaximo = new Date().getFullYear() + 1;
+  readonly voltar: unknown[] = this.id ? ['/veiculos', this.id] : this.tabMemory.obterUltimaTab();
+
+  form = this.fb.group({
+    nome: ['', COM_TEXTO],
+    marca: ['', COM_TEXTO],
+    modelo: ['', COM_TEXTO],
+    ano: [null as number | null, [Validators.required, Validators.min(1950), Validators.max(this.anoMaximo)]],
+    placa: ['', COM_TEXTO],
+    quilometragemInicial: [null as number | null, Validators.required]
+  });
   erro = '';
-
-  constructor(
-    private veiculoService: VeiculoService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private tabMemory: TabMemoryService
-  ) {}
+  salvando = false;
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-
-    if (idParam) {
-      this.edicao = true;
-      this.veiculoId = Number(idParam);
-      this.voltarPara = ['/veiculos', this.veiculoId];
-
-      this.veiculoService.buscarPorId(this.veiculoId).subscribe(veiculo => {
-        if (veiculo) {
-          this.nome = veiculo.nome;
-          this.placa = veiculo.placa;
-          this.marca = veiculo.marca;
-          this.modelo = veiculo.modelo;
-          this.ano = veiculo.ano;
-        }
-      });
-    } else {
-      this.voltarPara = this.tabMemory.obterUltimaTab();
-    }
+    if (!this.id) return;
+    // A quilometragem é alterada pela tela do veículo.
+    this.form.controls.quilometragemInicial.disable();
+    this.service.buscarPorId(this.id).subscribe(veiculo => {
+      if (veiculo) {
+        this.form.patchValue(veiculo);
+      } else {
+        this.router.navigate(['/veiculos']);
+      }
+    });
   }
 
-  salvar(form: NgForm): void {
-    this.erro = '';
-
-    if (form.invalid) {
-      form.control.markAllAsTouched();
+  salvar(): void {
+    if (this.form.invalid || this.salvando) {
+      this.form.markAllAsTouched();
       return;
     }
+    this.salvando = true;
+    this.erro = '';
+    const v = this.form.getRawValue();
+    const dados = {
+      nome: v.nome!.trim(),
+      marca: v.marca!.trim(),
+      modelo: v.modelo!.trim(),
+      ano: Number(v.ano),
+      placa: v.placa!.trim().toUpperCase()
+    };
+    const envio = this.id
+      ? this.service.alterar(this.id, dados)
+      : this.service.cadastrar({ ...dados, quilometragemInicial: v.quilometragemInicial! });
 
-    if (this.edicao && this.veiculoId) {
-      this.veiculoService.alterar(this.veiculoId, {
-        nome: this.nome,
-        placa: this.placa,
-        marca: this.marca,
-        modelo: this.modelo,
-        ano: this.ano!
-      }).subscribe({
-        next: () => this.router.navigate(['/veiculos', this.veiculoId]),
-        error: (e) => this.erro = e.error?.erro ?? 'Erro ao atualizar veículo.'
-      });
-    } else {
-      this.veiculoService.cadastrar({
-        nome: this.nome,
-        placa: this.placa,
-        marca: this.marca,
-        modelo: this.modelo,
-        ano: this.ano!,
-        quilometragemInicial: this.quilometragemInicial!
-      }).subscribe({
-        next: () => this.router.navigate(this.tabMemory.obterUltimaTab()),
-        error: (e) => this.erro = e.error?.erro ?? 'Erro ao cadastrar veículo.'
-      });
-    }
+    envio.subscribe({
+      next: veiculo => {
+        this.avisos.open(this.id ? 'Veículo atualizado.' : 'Veículo cadastrado.', 'OK', { duration: 4000 });
+        this.router.navigate(['/veiculos', veiculo.id]);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.salvando = false;
+        const mensagem = mensagemErro(e, 'Não foi possível salvar o veículo.');
+        if (/placa/i.test(mensagem)) {
+          this.form.controls.placa.setErrors({ servidor: mensagem });
+        } else {
+          this.erro = mensagem;
+        }
+      }
+    });
   }
 }
