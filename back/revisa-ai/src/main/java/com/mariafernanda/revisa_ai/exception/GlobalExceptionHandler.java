@@ -95,4 +95,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleAcessoNegado(AcessoNegadoException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erro", ex.getMessage()));
     }
+
+    @ExceptionHandler(EmailNaoCadastradoException.class)
+    public ResponseEntity<Map<String, String>> handleEmailNaoCadastrado(EmailNaoCadastradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", ex.getMessage()));
+    }
 }
