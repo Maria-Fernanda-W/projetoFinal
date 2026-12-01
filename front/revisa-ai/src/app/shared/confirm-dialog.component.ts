@@ -5,6 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 export interface ConfirmDialogData {
   titulo: string;
   mensagem: string;
+  /** Texto do botão de confirmação. Sem informar, é "Excluir" (em vermelho). */
+  confirmar?: string;
 }
 
 @Component({
@@ -16,7 +18,9 @@ export interface ConfirmDialogData {
     <mat-dialog-content>{{ data.mensagem }}</mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button [mat-dialog-close]="false">Cancelar</button>
-      <button mat-stroked-button class="perigo" [mat-dialog-close]="true">Excluir</button>
+      <button mat-stroked-button [class.perigo]="!data.confirmar" [mat-dialog-close]="true">
+        {{ data.confirmar ?? 'Excluir' }}
+      </button>
     </mat-dialog-actions>
   `
 })

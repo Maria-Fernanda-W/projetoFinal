@@ -17,6 +17,11 @@ export class TipoManutencaoService {
     return this.http.post<TipoManutencao>(this.url, dados);
   }
 
+  /** Exclui um tipo do usuário. Na versão personalizada de um padrão, restaura o padrão. */
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
   alterar(id: number, dados: TipoManutencaoDados): Observable<TipoManutencao> {
     return this.http.put<TipoManutencao>(`${this.url}/${id}`, dados);
   }

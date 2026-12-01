@@ -25,4 +25,7 @@ public class HistoricoQuilometragem {
 
     @Column(name = "data_registro", nullable = false)
     private LocalDateTime dataRegistro;
+
+    @Column(name = "manutencao_id")
+    private Long manutencaoId; // preenchido quando o registro veio de uma manutenção
 }

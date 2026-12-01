@@ -15,3 +15,8 @@
 :host ::ng-deep .painel .mat-expansion-panel-header { padding: 0 16px; }
 :host ::ng-deep .painel .mat-expansion-panel-body { padding: 0 16px 8px; }
 :host ::ng-deep .painel .mat-expansion-panel-header.mat-expanded { height: 48px; }
+
+/* Em telas de notebook mais estreitas, o histórico vai para baixo das sugestões. */
+@media (min-width: 960px) and (max-width: 1199.98px) {
+  .duas-colunas { grid-template-columns: minmax(0, 1fr); }
+}

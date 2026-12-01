@@ -25,8 +25,8 @@
 
         @if (!sugestoes.length) {
           <p class="texto-apoio">
-            Nenhuma sugestão no momento. Elas aparecem a partir das manutenções registradas e da periodicidade
-            de cada tipo.
+            Nenhuma sugestão no momento. Elas aparecem quando uma manutenção está atrasada ou faltam até
+            15 dias ou 1.000 km, conforme a periodicidade de cada tipo.
           </p>
         }
         @for (s of sugestoesVisiveis; track s.veiculoId + '-' + s.tipoManutencaoId) {

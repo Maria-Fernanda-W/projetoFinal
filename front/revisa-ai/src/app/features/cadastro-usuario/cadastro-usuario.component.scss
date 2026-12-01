@@ -1,4 +1,4 @@
-.cadastro { min-height: 100vh; min-height: 100dvh; }
+.cadastro { min-height: calc(100vh - var(--altura-aviso)); min-height: calc(100dvh - var(--altura-aviso)); }
 app-page-header { display: block; }
 .caixa { gap: 8px; max-width: 480px; margin: 0 auto; padding: 4px 16px 24px; }
 

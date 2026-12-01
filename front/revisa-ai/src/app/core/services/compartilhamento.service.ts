@@ -10,7 +10,7 @@ export function linhasDoVeiculo(veiculo: Veiculo, manutencoes: Manutencao[]): st
     .sort((a, b) => b.dataRealizacao.localeCompare(a.dataRealizacao))
     .map(m => [
       formatarData(m.dataRealizacao),
-      `${m.nome}\n${m.tipoManutencaoNome}`,
+      [m.nome, m.tipoManutencaoNome].filter(Boolean).join('\n'), // o nome é opcional
       m.quilometragem != null ? formatarKm(m.quilometragem) : '-',
       formatarValor(m.valor),
       m.localRealizado || '-'

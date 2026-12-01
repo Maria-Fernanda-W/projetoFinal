@@ -7,7 +7,8 @@ export function mensagemErro(e: HttpErrorResponse, padrao: string): string {
   }
   const corpo = e.error;
   if (corpo?.erro) return corpo.erro;
-  if (e.status === 400 && corpo && typeof corpo === 'object') {
+  // Respostas automáticas do servidor trazem "timestamp": não são mensagens para o usuário.
+  if (e.status === 400 && corpo && typeof corpo === 'object' && !corpo.timestamp) {
     const primeira = Object.values(corpo)[0];
     if (typeof primeira === 'string') return primeira;
   }

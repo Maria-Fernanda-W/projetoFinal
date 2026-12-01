@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface HistoricoQuilometragemRepository extends JpaRepository<HistoricoQuilometragem, Long> {
     List<HistoricoQuilometragem> findByVeiculoIdOrderByDataRegistroDesc(Long veiculoId);
     Optional<HistoricoQuilometragem> findTopByVeiculoIdOrderByDataRegistroDesc(Long veiculoId);
+    List<HistoricoQuilometragem> findByManutencaoId(Long manutencaoId);
 }

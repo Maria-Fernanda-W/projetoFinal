@@ -14,7 +14,7 @@ export interface Manutencao {
 
 export interface ManutencaoAlteracao {
   tipoManutencaoId: number;
-  nome: string;
+  nome?: string;
   dataRealizacao: string;
   valor: number;
   localRealizado?: string;

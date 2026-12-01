@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TabMemoryService } from '../../../core/services/tab-memory.service';
 import { VeiculoService } from '../../../core/services/veiculo.service';
 import { mensagemErro } from '../../../core/utils/erro';
+import { FORMATO_PLACA, KM_MAXIMO } from '../../../core/utils/limites';
 import { NumeroDirective } from '../../../shared/numero.directive';
 import { PageHeaderComponent } from '../../../shared/page-header.component';
 
@@ -38,8 +39,8 @@ export class VeiculoFormComponent implements OnInit {
     marca: ['', COM_TEXTO],
     modelo: ['', COM_TEXTO],
     ano: [null as number | null, [Validators.required, Validators.min(1950), Validators.max(this.anoMaximo)]],
-    placa: ['', COM_TEXTO],
-    quilometragemInicial: [null as number | null, Validators.required]
+    placa: ['', [Validators.required, Validators.pattern(FORMATO_PLACA)]],
+    quilometragemInicial: [null as number | null, [Validators.required, Validators.max(KM_MAXIMO)]]
   });
   erro = '';
   salvando = false;
@@ -70,7 +71,7 @@ export class VeiculoFormComponent implements OnInit {
       marca: v.marca!.trim(),
       modelo: v.modelo!.trim(),
       ano: Number(v.ano),
-      placa: v.placa!.trim().toUpperCase()
+      placa: v.placa!.trim().toUpperCase().replace('-', '')
     };
     const envio = this.id
       ? this.service.alterar(this.id, dados)

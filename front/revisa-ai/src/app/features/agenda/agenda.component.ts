@@ -1,15 +1,16 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin } from 'rxjs';
 import { AgendaService } from '../../core/services/agenda.service';
+import { TabMemoryService, VisaoAgenda } from '../../core/services/tab-memory.service';
 import { VeiculoService } from '../../core/services/veiculo.service';
 import { mensagemErro } from '../../core/utils/erro';
 import { paraIso } from '../../core/utils/formato';
-import { ItemAgendaSituacao, situarAgenda } from '../../core/utils/prazos';
+import { ItemAgendaSituacao, diaNoCalendario, situarAgenda } from '../../core/utils/prazos';
 import { EstadoComponent } from '../../shared/estado.component';
 import { ItemAgendaComponent } from '../../shared/item-agenda.component';
 import { MenuAdicionarComponent } from '../../shared/menu-adicionar.component';
@@ -30,15 +31,14 @@ interface Grupo {
   styleUrl: './agenda.component.scss'
 })
 export class AgendaComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private memoria = inject(TabMemoryService);
   private agendaService = inject(AgendaService);
   private veiculoService = inject(VeiculoService);
 
   readonly hoje = paraIso(new Date());
-  visao: 'calendario' | 'lista' =
-    this.route.snapshot.queryParamMap.get('visao') === 'lista' ? 'lista' : 'calendario';
-  selecionado = this.hoje;
+  // Volta para a mesma aba e o mesmo dia em que o usuário estava.
+  visao: VisaoAgenda = this.memoria.visaoAgenda;
+  selecionado = this.memoria.diaAgenda ?? this.hoje;
   itens: ItemAgendaSituacao[] = [];
   itensDoDia: ItemAgendaSituacao[] = [];
   grupos: Grupo[] = [];
@@ -51,17 +51,22 @@ export class AgendaComponent implements OnInit {
 
   carregar(): void {
     this.erro = '';
-    forkJoin([this.agendaService.listarPendentes(), this.veiculoService.listar()]).subscribe({
+    forkJoin([this.agendaService.listarTodos(), this.veiculoService.listar()]).subscribe({
       next: ([itens, veiculos]) => {
         this.itens = itens
           .map(item => situarAgenda(
             item, veiculos.find(v => v.id === item.veiculoId)?.quilometragemAtual ?? 0, this.hoje))
           .sort((a, b) => (a.dataAlvo ?? '9999').localeCompare(b.dataAlvo ?? '9999')
             || (a.quilometragemAlvo ?? Infinity) - (b.quilometragemAlvo ?? Infinity));
+        const pendentes = this.itens.filter(i => i.status === 'PENDENTE');
+        // Concluídas: as feitas mais recentemente primeiro.
+        const concluidas = this.itens.filter(i => i.status === 'CONCLUIDA')
+          .sort((a, b) => (b.dataRealizacao ?? '').localeCompare(a.dataRealizacao ?? ''));
         this.grupos = [
-          { titulo: 'Atrasadas', itens: this.itens.filter(i => i.atrasada) },
-          { titulo: 'Próximas', itens: this.itens.filter(i => !i.atrasada && !!i.dataAlvo) },
-          { titulo: 'Por quilometragem', itens: this.itens.filter(i => !i.atrasada && !i.dataAlvo) }
+          { titulo: 'Atrasadas', itens: pendentes.filter(i => i.atrasada) },
+          { titulo: 'Próximas', itens: pendentes.filter(i => !i.atrasada && !!i.dataAlvo) },
+          { titulo: 'Por quilometragem', itens: pendentes.filter(i => !i.atrasada && !i.dataAlvo) },
+          { titulo: 'Concluídas', itens: concluidas }
         ];
         this.selecionar(this.selecionado);
         this.carregando = false;
@@ -72,12 +77,13 @@ export class AgendaComponent implements OnInit {
 
   selecionar(dia: string): void {
     this.selecionado = dia;
-    this.itensDoDia = this.itens.filter(i => i.dataAlvo === dia);
+    this.memoria.diaAgenda = dia;
+    this.itensDoDia = this.itens.filter(i => diaNoCalendario(i) === dia);
   }
 
-  trocarVisao(visao: 'calendario' | 'lista'): void {
+  trocarVisao(visao: VisaoAgenda): void {
     this.visao = visao;
-    this.router.navigate([], { queryParams: { visao: visao === 'lista' ? 'lista' : null }, replaceUrl: true });
+    this.memoria.visaoAgenda = visao;
   }
 
   get tituloDia(): string {

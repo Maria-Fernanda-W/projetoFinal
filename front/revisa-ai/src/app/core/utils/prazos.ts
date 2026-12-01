@@ -1,6 +1,6 @@
 import { ItemAgenda } from '../models/agenda.model';
 import { Sugestao } from '../models/sugestao.model';
-import { formatarData, formatarKm } from './formato';
+import { formatarData, formatarKm, paraIso } from './formato';
 
 const KM_POR_DIA = 35;
 
@@ -9,8 +9,21 @@ export interface ItemAgendaSituacao extends ItemAgenda {
   prazo: string;
 }
 
+/** Dia em que o item aparece no calendário: a data planejada ou, se concluído sem data, o dia em que foi feito. */
+export function diaNoCalendario(item: ItemAgenda): string | null {
+  return item.dataAlvo ?? item.dataRealizacao;
+}
+
 /** Um item está atrasado quando a data passou ou o veículo já atingiu a quilometragem planejada. */
 export function situarAgenda(item: ItemAgenda, kmAtual: number, hojeIso: string): ItemAgendaSituacao {
+  if (item.status === 'CONCLUIDA') {
+    const planejado = [
+      item.dataAlvo ? formatarData(item.dataAlvo) : '',
+      item.quilometragemAlvo != null ? formatarKm(item.quilometragemAlvo) : ''
+    ].filter(Boolean).join(' ou ');
+    return { ...item, atrasada: false, prazo: `Planejada: ${planejado}` };
+  }
+
   const venceuData = !!item.dataAlvo && item.dataAlvo < hojeIso;
   const venceuKm = item.quilometragemAlvo != null && kmAtual >= item.quilometragemAlvo;
   let prazo: string;
@@ -28,6 +41,35 @@ export function situarAgenda(item: ItemAgenda, kmAtual: number, hojeIso: string)
   }
 
   return { ...item, atrasada: venceuData || venceuKm, prazo };
+}
+
+export interface Pendencias {
+  atrasadas: number;
+  proximas: number;
+}
+
+/**
+ * Avisos dos cartões de veículos: sugestões (a API só envia as atrasadas ou próximas) e itens da agenda
+ * atrasados ou marcados para os próximos 15 dias. Veículos sem avisos não entram no resultado.
+ */
+export function contarPendencias(veiculos: { id: number; quilometragemAtual: number }[], sugestoes: Sugestao[],
+                                 itens: ItemAgenda[], hojeIso: string): Record<number, Pendencias> {
+  const [ano, mes, dia] = hojeIso.split('-').map(Number);
+  const limite = paraIso(new Date(ano, mes - 1, dia + 15));
+  const resultado: Record<number, Pendencias> = {};
+  const somar = (veiculoId: number, atrasada: boolean) => {
+    const p = resultado[veiculoId] ??= { atrasadas: 0, proximas: 0 };
+    if (atrasada) p.atrasadas++;
+    else p.proximas++;
+  };
+
+  for (const s of sugestoes) somar(s.veiculoId, s.atrasada);
+  for (const item of itens) {
+    const km = veiculos.find(v => v.id === item.veiculoId)?.quilometragemAtual ?? 0;
+    const situacao = situarAgenda(item, km, hojeIso);
+    if (situacao.atrasada || (item.dataAlvo && item.dataAlvo <= limite)) somar(item.veiculoId, situacao.atrasada);
+  }
+  return resultado;
 }
 
 /** Texto do prazo mais próximo (data ou quilometragem) de uma sugestão. */

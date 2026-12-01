@@ -15,4 +15,8 @@
   .calendario-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
   .grupos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .grupos section.vazio { display: flex; }
+  /* Concluídas ocupam a linha inteira, abaixo das pendentes. */
+  .grupos section.concluidas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+  .grupos section.concluidas .titulo-secao { grid-column: 1 / -1; }
+  .grupos section.concluidas.vazio { display: none; }
 }

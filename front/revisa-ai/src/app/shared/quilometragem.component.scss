@@ -1,7 +1,9 @@
 .conteudo { gap: 8px; padding: 8px; }
 h2 { font: 500 20px/28px 'Poppins', sans-serif; }
 ul { max-height: 28vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; }
+li { padding: 10px 0; font-size: 14px; }
+.linha { display: flex; justify-content: space-between; gap: 12px; }
+.botoes { display: flex; justify-content: flex-end; gap: 4px; }
 li strong { font-weight: 500; }
 
 @media (min-width: 960px) {

@@ -13,6 +13,15 @@ export class AgendaService {
     return this.http.get<ItemAgenda[]>(this.url);
   }
 
+  /** Pendentes e concluídos, para a tela da agenda. */
+  listarTodos(): Observable<ItemAgenda[]> {
+    return this.http.get<ItemAgenda[]>(this.url, { params: { incluirConcluidas: true } });
+  }
+
+  alterar(id: number, dto: AgendaCadastro): Observable<ItemAgenda> {
+    return this.http.put<ItemAgenda>(`${this.url}/${id}`, dto);
+  }
+
   planejar(dto: AgendaCadastro): Observable<ItemAgenda> {
     return this.http.post<ItemAgenda>(this.url, dto);
   }

@@ -34,9 +34,18 @@ public class AgendaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AgendaRespostaDTO>> listarTodosPendentes(Authentication authentication) {
+    public ResponseEntity<List<AgendaRespostaDTO>> listar(
+            @RequestParam(defaultValue = "false") boolean incluirConcluidas, Authentication authentication) {
         Long usuarioId = (Long) authentication.getPrincipal();
-        return ResponseEntity.ok(service.listarPendentesPorUsuario(usuarioId));
+        return ResponseEntity.ok(service.listarPorUsuario(usuarioId, incluirConcluidas));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AgendaRespostaDTO> alterar(@PathVariable Long id,
+                                                     @Valid @RequestBody AgendaCadastroDTO dto,
+                                                     Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        return ResponseEntity.ok(service.alterar(usuarioId, id, dto));
     }
 
     @DeleteMapping("/{id}")

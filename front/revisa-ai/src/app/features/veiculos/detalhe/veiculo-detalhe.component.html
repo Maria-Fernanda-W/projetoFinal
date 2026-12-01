@@ -13,7 +13,7 @@
   <div class="pagina">
     <div class="duas-colunas">
       <section class="cartao">
-        <dl>
+        <dl class="dados">
           <div><dt>Placa</dt><dd>{{ veiculo.placa }}</dd></div>
           <div><dt>Marca</dt><dd>{{ veiculo.marca }}</dd></div>
           <div><dt>Modelo</dt><dd>{{ veiculo.modelo }}</dd></div>
@@ -30,9 +30,7 @@
       <section class="cartao">
         <div class="cartao-topo">
           <h2 class="titulo-secao">Histórico de manutenções</h2>
-          <a mat-flat-button class="so-desktop" [routerLink]="['/veiculos', id, 'manutencoes', 'novo']">
-            <mat-icon>add</mat-icon>Registrar manutenção
-          </a>
+          <app-menu-adicionar [veiculoId]="id" />
         </div>
         <app-lista-manutencoes [manutencoes]="manutencoes" (selecionar)="editarManutencao($event)" />
       </section>
@@ -40,6 +38,5 @@
   </div>
 
   <!-- Botão flutuante do celular -->
-  <a mat-fab class="fab-flutuante so-mobile" aria-label="Registrar manutenção"
-     [routerLink]="['/veiculos', id, 'manutencoes', 'novo']"><mat-icon>add</mat-icon></a>
+  <app-menu-adicionar [veiculoId]="id" [flutuante]="true" />
 }

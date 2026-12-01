@@ -1,8 +1,14 @@
-.grade { display: grid; gap: 8px; }
-.item { text-decoration: none; }
-.rodape { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.placa { padding: 0 8px; border: 1px solid var(--mat-sys-outline); border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: .5px; line-height: 18px; }
+.grade { display: grid; gap: 12px; }
+.veiculo { display: flex; flex-direction: column; gap: 12px; padding: 16px; color: inherit; text-decoration: none; }
+.veiculo:hover { border-color: var(--mat-sys-primary); }
+.topo { display: flex; align-items: flex-start; gap: 12px; }
+.topo strong { font-size: 16px; line-height: 24px; }
+/* Placa desenhada como uma plaquinha: borda escura e faixa azul no topo. */
+.placa { flex: none; min-width: 96px; padding: 2px 8px; border: 1px solid #333; border-top: 6px solid var(--mat-sys-primary); border-radius: 6px; background: #fff; color: #111; font-size: 14px; font-weight: 600; letter-spacing: 1px; text-align: center; }
+.rodape { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; padding-top: 12px; border-top: 1px solid var(--mat-sys-outline-variant); }
+.km { font-size: 20px; font-weight: 600; line-height: 28px; white-space: nowrap; }
+.selos { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (min-width: 960px) {
-  .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grade { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 }

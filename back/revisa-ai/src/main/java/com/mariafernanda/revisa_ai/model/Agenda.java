@@ -24,6 +24,8 @@ public class Agenda {
     @JoinColumn(name = "tipo_manutencao_id", nullable = false)
     private TipoManutencao tipoManutencao;
 
+    private String nome; // opcional: sem nome, a tela mostra o tipo
+
     @Column(name = "data_alvo")
     private LocalDate dataAlvo;
 

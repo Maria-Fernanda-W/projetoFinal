@@ -12,7 +12,7 @@ public interface TipoManutencaoRepository extends JpaRepository<TipoManutencao, 
 
     Optional<TipoManutencao> findByNomeAndUsuarioIsNull(String nome);
 
-    Optional<TipoManutencao> findByNomeAndUsuarioId(String nome, Long usuarioId);
+    boolean existsByUsuarioIdAndNomeIgnoreCase(Long usuarioId, String nome);
 
     boolean existsByUsuarioIsNull();
 

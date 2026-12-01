@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { deIso, paraIso } from '../../core/utils/formato';
-import { ItemAgendaSituacao } from '../../core/utils/prazos';
+import { ItemAgendaSituacao, diaNoCalendario } from '../../core/utils/prazos';
 
 export interface Dia {
   iso: string;
@@ -10,6 +10,8 @@ export interface Dia {
   rotulo: string;
   itens: ItemAgendaSituacao[];
   atrasado: boolean;
+  /** Todos os itens do dia já foram realizados. */
+  concluido: boolean;
 }
 
 /** Semanas do mês (domingo a sábado); posições fora do mês ficam nulas. */
@@ -21,14 +23,15 @@ export function montarMes(ano: number, mes: number, itens: ItemAgendaSituacao[])
   for (let numero = 1; numero <= total; numero++) {
     const data = new Date(ano, mes, numero);
     const iso = paraIso(data);
-    const doDia = itens.filter(i => i.dataAlvo === iso);
+    const doDia = itens.filter(i => diaNoCalendario(i) === iso);
     const quantidade = doDia.length ? `, ${doDia.length} ${doDia.length === 1 ? 'item' : 'itens'}` : '';
     dias.push({
       iso,
       numero,
       rotulo: data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) + quantidade,
       itens: doDia,
-      atrasado: doDia.some(i => i.atrasada)
+      atrasado: doDia.some(i => i.atrasada),
+      concluido: doDia.length > 0 && doDia.every(i => i.status === 'CONCLUIDA')
     });
   }
   while (dias.length % 7) dias.push(null);

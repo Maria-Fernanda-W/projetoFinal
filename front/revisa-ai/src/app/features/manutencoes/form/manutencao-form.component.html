@@ -14,15 +14,15 @@
       <mat-form-field>
         <mat-label>Tipo de manutenção</mat-label>
         <mat-select formControlName="tipoManutencaoId">
-          @for (t of tipos; track t.id) { <mat-option [value]="t.id">{{ t.nome }}</mat-option> }
+          @for (t of tipos; track t.id) { <mat-option [value]="t.id">{{ rotuloTipo(t, tipos) }}</mat-option> }
         </mat-select>
         <mat-error>Selecione o tipo</mat-error>
       </mat-form-field>
 
       <mat-form-field>
-        <mat-label>Nome</mat-label>
+        <mat-label>Nome (opcional)</mat-label>
         <input matInput formControlName="nome" maxlength="150">
-        <mat-error>Campo obrigatório</mat-error>
+        <mat-hint>Sem nome, aparece o tipo</mat-hint>
       </mat-form-field>
 
       <mat-form-field>
@@ -40,14 +40,20 @@
       <mat-form-field>
         <mat-label>Valor</mat-label>
         <input matInput appNumero="moeda" inputmode="decimal" formControlName="valor" required>
-        <mat-error>Informe o valor (use 0 se não houve custo)</mat-error>
+        <mat-error>
+          {{ form.controls.valor.hasError('max') ? 'O valor máximo é R$ 9.999.999,99'
+             : 'Informe o valor (use 0 se não houve custo)' }}
+        </mat-error>
       </mat-form-field>
 
       @if (!id) {
         <mat-form-field>
           <mat-label>Quilometragem</mat-label>
           <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragem">
-          <mat-error>{{ form.controls.quilometragem.getError('servidor') }}</mat-error>
+          <mat-hint>Em manutenção antiga, use a km da época</mat-hint>
+        <mat-error>
+          {{ form.controls.quilometragem.getError('servidor') || 'A quilometragem máxima é 9.999.999' }}
+        </mat-error>
         </mat-form-field>
       }
 

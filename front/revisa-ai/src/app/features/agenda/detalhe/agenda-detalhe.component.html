@@ -1,0 +1,44 @@
+<app-page-header titulo="Agendamento" [voltar]="['/agenda']" />
+
+@if (!item) {
+  <app-estado [erro]="erro" (tentar)="carregar()" />
+} @else {
+  <div class="pagina estreita">
+    <section class="cartao">
+      <div class="cartao-topo">
+        <h2 class="titulo-secao">Dados do agendamento</h2>
+        <span class="selo cinza">Realizado</span>
+      </div>
+      <dl class="dados">
+        <div><dt>Veículo</dt><dd>{{ item.veiculoNome }}</dd></div>
+        <div><dt>Tipo de manutenção</dt><dd>{{ item.tipoManutencaoNome }}</dd></div>
+        <div><dt>Nome</dt><dd>{{ item.nome || '-' }}</dd></div>
+        <div><dt>Data planejada</dt><dd>{{ item.dataAlvo ? data(item.dataAlvo) : '-' }}</dd></div>
+        <div>
+          <dt>Quilometragem planejada</dt>
+          <dd>{{ item.quilometragemAlvo === null ? '-' : km(item.quilometragemAlvo) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (manutencao; as m) {
+      <section class="cartao">
+        <div class="cartao-topo">
+          <h2 class="titulo-secao">Manutenção gerada</h2>
+        </div>
+        <dl class="dados">
+          <div><dt>Nome</dt><dd>{{ m.nome || m.tipoManutencaoNome }}</dd></div>
+          <div><dt>Tipo</dt><dd>{{ m.tipoManutencaoNome }}</dd></div>
+          <div><dt>Data</dt><dd>{{ data(m.dataRealizacao) }}</dd></div>
+          <div><dt>Valor</dt><dd>{{ valor(m.valor) }}</dd></div>
+          <div><dt>Quilometragem</dt><dd>{{ m.quilometragem === null ? '-' : km(m.quilometragem) }}</dd></div>
+          <div><dt>Local</dt><dd>{{ m.localRealizado || '-' }}</dd></div>
+          <div><dt>Observação</dt><dd>{{ m.observacoes || '-' }}</dd></div>
+        </dl>
+        <a mat-stroked-button class="botao-largo"
+           [routerLink]="['/veiculos', m.veiculoId, 'manutencoes', m.id, 'editar']"
+           [queryParams]="{ origem: 'agenda' }">Abrir manutenção</a>
+      </section>
+    }
+  </div>
+}

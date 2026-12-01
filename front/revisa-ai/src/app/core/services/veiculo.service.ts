@@ -35,6 +35,14 @@ export class VeiculoService {
     return this.http.get<RegistroQuilometragem[]>(`${this.url}/${id}/quilometragem`);
   }
 
+  corrigirQuilometragem(id: number, registroId: number, quilometragem: number): Observable<Veiculo> {
+    return this.http.put<Veiculo>(`${this.url}/${id}/quilometragem/${registroId}`, { quilometragem });
+  }
+
+  excluirQuilometragem(id: number, registroId: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/quilometragem/${registroId}`);
+  }
+
   atualizarQuilometragem(id: number, quilometragem: number): Observable<Veiculo> {
     return this.http.post<Veiculo>(`${this.url}/${id}/quilometragem`, { quilometragem });
   }

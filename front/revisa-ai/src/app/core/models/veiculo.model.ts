@@ -25,4 +25,7 @@ export interface RegistroQuilometragem {
   id: number;
   quilometragem: number;
   dataRegistro: string;
+  /** Preenchidos no último registro, quando ele veio de uma manutenção. */
+  manutencaoId: number | null;
+  manutencaoDescricao: string | null;
 }

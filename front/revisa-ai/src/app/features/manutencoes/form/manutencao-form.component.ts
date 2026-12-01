@@ -19,6 +19,8 @@ import { TipoManutencaoService } from '../../../core/services/tipo-manutencao.se
 import { VeiculoService } from '../../../core/services/veiculo.service';
 import { mensagemErro } from '../../../core/utils/erro';
 import { deIso, paraIso } from '../../../core/utils/formato';
+import { KM_MAXIMO, VALOR_MAXIMO } from '../../../core/utils/limites';
+import { incluirTipo, rotuloTipo } from '../../../core/utils/tipos';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog.component';
 import { NumeroDirective } from '../../../shared/numero.directive';
 import { PageHeaderComponent } from '../../../shared/page-header.component';
@@ -49,15 +51,16 @@ export class ManutencaoFormComponent implements OnInit {
   form = this.fb.group({
     veiculoId: [this.veiculoDaRota, Validators.required],
     tipoManutencaoId: [null as number | null, Validators.required],
-    nome: ['', [Validators.required, Validators.pattern(/.*\S.*/)]],
+    nome: [''], // opcional
     dataRealizacao: [this.hoje as Date | null, Validators.required],
-    valor: [null as number | null, Validators.required],
-    quilometragem: [null as number | null],
+    valor: [null as number | null, [Validators.required, Validators.max(VALOR_MAXIMO)]],
+    quilometragem: [null as number | null, Validators.max(KM_MAXIMO)],
     localRealizado: [''],
     observacoes: ['']
   });
   veiculos: Veiculo[] = [];
   tipos: TipoManutencao[] = [];
+  rotuloTipo = rotuloTipo;
   erro = '';
   salvando = false;
 
@@ -95,7 +98,7 @@ export class ManutencaoFormComponent implements OnInit {
     const v = this.form.getRawValue();
     const dados = {
       tipoManutencaoId: v.tipoManutencaoId!,
-      nome: v.nome!.trim(),
+      nome: v.nome?.trim() || undefined,
       dataRealizacao: paraIso(v.dataRealizacao!),
       valor: v.valor!,
       localRealizado: v.localRealizado?.trim() || undefined,
@@ -139,13 +142,7 @@ export class ManutencaoFormComponent implements OnInit {
       this.router.navigate(['/veiculos', this.veiculoDaRota]);
       return;
     }
-    // O tipo usado pode ter sido substituído por uma versão personalizada: continua selecionável.
-    if (!this.tipos.some(t => t.id === m.tipoManutencaoId)) {
-      this.tipos = [...this.tipos, {
-        id: m.tipoManutencaoId, nome: m.tipoManutencaoNome,
-        periodicidadeKm: null, periodicidadeMeses: null, padrao: true
-      }];
-    }
+    this.tipos = incluirTipo(this.tipos, m.tipoManutencaoId, m.tipoManutencaoNome);
     this.form.patchValue({ ...m, dataRealizacao: deIso(m.dataRealizacao) });
   }
 
@@ -156,7 +153,9 @@ export class ManutencaoFormComponent implements OnInit {
   }
 
   private destinoDeVolta(): unknown[] {
-    if (this.route.snapshot.queryParamMap.get('origem') === 'inicio') return ['/inicio'];
+    const origem = this.route.snapshot.queryParamMap.get('origem');
+    if (origem === 'inicio') return ['/inicio'];
+    if (origem === 'agenda') return ['/agenda'];
     return this.veiculoDaRota ? ['/veiculos', this.veiculoDaRota] : this.tabMemory.obterUltimaTab();
   }
 }

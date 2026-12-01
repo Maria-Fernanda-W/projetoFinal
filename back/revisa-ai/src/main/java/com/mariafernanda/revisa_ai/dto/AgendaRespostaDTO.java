@@ -8,8 +8,10 @@ public record AgendaRespostaDTO(
         String veiculoNome,
         Long tipoManutencaoId,
         String tipoManutencaoNome,
+        String nome,
         LocalDate dataAlvo,
         Integer quilometragemAlvo,
         String status,
-        Long manutencaoId
+        Long manutencaoId,
+        LocalDate dataRealizacao
 ) {}

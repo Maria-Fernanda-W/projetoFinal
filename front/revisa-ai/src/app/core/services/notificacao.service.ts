@@ -63,7 +63,7 @@ export class NotificacaoService {
         const daAgenda = itens
           .map(item => situarAgenda(item, veiculos.find(v => v.id === item.veiculoId)?.quilometragemAtual ?? 0, hoje))
           .filter(item => item.atrasada || (!!item.dataAlvo && item.dataAlvo <= limite))
-          .map(item => `${item.tipoManutencaoNome} · ${item.veiculoNome}: ${item.prazo}`);
+          .map(item => `${item.nome || item.tipoManutencaoNome} · ${item.veiculoNome}: ${item.prazo}`);
 
         const dasSugestoes = sugestoes
           .filter(s => s.atrasada

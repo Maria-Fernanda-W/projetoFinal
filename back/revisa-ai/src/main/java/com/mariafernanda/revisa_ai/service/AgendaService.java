@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -20,25 +21,19 @@ public class AgendaService {
     private final ManutencaoService manutencaoService;
     private final VeiculoService veiculoService;
 
+    @Transactional
     public AgendaRespostaDTO planejar(Long usuarioId, AgendaCadastroDTO dto) {
-        if (dto.dataAlvo() == null && dto.quilometragemAlvo() == null) {
-            throw new AlvoAgendaObrigatorioException();
-        }
-
-        Veiculo veiculo = veiculoRepository.findById(dto.veiculoId())
-                .orElseThrow(() -> new VeiculoNaoEncontradoException(dto.veiculoId()));
-
-        veiculoService.validarPropriedade(veiculo, usuarioId);
-
-        TipoManutencao tipo = tipoManutencaoService.buscarDisponivel(dto.tipoManutencaoId(), usuarioId);
-
         Agenda agenda = new Agenda();
-        agenda.setVeiculo(veiculo);
-        agenda.setTipoManutencao(tipo);
-        agenda.setDataAlvo(dto.dataAlvo());
-        agenda.setQuilometragemAlvo(dto.quilometragemAlvo());
         agenda.setStatus(StatusAgenda.PENDENTE);
+        preencher(agenda, usuarioId, dto);
+        return paraDTO(agendaRepository.save(agenda));
+    }
 
+    /** Edita um agendamento ainda não concluído. */
+    @Transactional
+    public AgendaRespostaDTO alterar(Long usuarioId, Long id, AgendaCadastroDTO dto) {
+        Agenda agenda = buscarPendente(usuarioId, id);
+        preencher(agenda, usuarioId, dto);
         return paraDTO(agendaRepository.save(agenda));
     }
 
@@ -74,34 +69,64 @@ public class AgendaService {
                 .toList();
     }
 
-    public List<AgendaRespostaDTO> listarPendentesPorUsuario(Long usuarioId) {
-        return agendaRepository.findByVeiculoUsuarioIdAndStatus(usuarioId, StatusAgenda.PENDENTE).stream()
-                .map(this::paraDTO)
-                .toList();
+    /** A tela inicial e as notificações usam só as pendentes; a tela da agenda mostra também as concluídas. */
+    public List<AgendaRespostaDTO> listarPorUsuario(Long usuarioId, boolean incluirConcluidas) {
+        List<Agenda> itens = incluirConcluidas
+                ? agendaRepository.findByVeiculoUsuarioId(usuarioId)
+                : agendaRepository.findByVeiculoUsuarioIdAndStatus(usuarioId, StatusAgenda.PENDENTE);
+        return itens.stream().map(this::paraDTO).toList();
     }
 
     /** Exclui um agendamento ainda não concluído. */
     public void excluir(Long usuarioId, Long id) {
+        agendaRepository.delete(buscarPendente(usuarioId, id));
+    }
+
+    private Agenda buscarPendente(Long usuarioId, Long id) {
         Agenda agenda = agendaRepository.findById(id)
                 .orElseThrow(() -> new AgendaNaoEncontradaException(id));
         veiculoService.validarPropriedade(agenda.getVeiculo(), usuarioId);
         if (agenda.getStatus() == StatusAgenda.CONCLUIDA) {
             throw new AgendaJaConcluidaException(id);
         }
-        agendaRepository.delete(agenda);
+        return agenda;
+    }
+
+    private void preencher(Agenda agenda, Long usuarioId, AgendaCadastroDTO dto) {
+        if (dto.dataAlvo() == null && dto.quilometragemAlvo() == null) {
+            throw new AlvoAgendaObrigatorioException();
+        }
+        // Data passada só é aceita se já era a data do item (editar um agendamento atrasado).
+        boolean dataNova = dto.dataAlvo() != null && !dto.dataAlvo().equals(agenda.getDataAlvo());
+        if (dataNova && dto.dataAlvo().isBefore(LocalDate.now())) {
+            throw new DataInvalidaException("A data planejada não pode ser anterior a hoje.");
+        }
+
+        Veiculo veiculo = veiculoRepository.findById(dto.veiculoId())
+                .orElseThrow(() -> new VeiculoNaoEncontradoException(dto.veiculoId()));
+        veiculoService.validarPropriedade(veiculo, usuarioId);
+
+        agenda.setVeiculo(veiculo);
+        agenda.setTipoManutencao(tipoManutencaoService.buscarDisponivel(dto.tipoManutencaoId(), usuarioId));
+        agenda.setNome(dto.nome() == null || dto.nome().isBlank() ? null : dto.nome().trim());
+        agenda.setDataAlvo(dto.dataAlvo());
+        agenda.setQuilometragemAlvo(dto.quilometragemAlvo());
     }
 
     private AgendaRespostaDTO paraDTO(Agenda a) {
+        Manutencao manutencao = a.getManutencao();
         return new AgendaRespostaDTO(
                 a.getId(),
                 a.getVeiculo().getId(),
                 a.getVeiculo().getNome(),
                 a.getTipoManutencao().getId(),
                 a.getTipoManutencao().getNome(),
+                a.getNome(),
                 a.getDataAlvo(),
                 a.getQuilometragemAlvo(),
                 a.getStatus().name(),
-                a.getManutencao() != null ? a.getManutencao().getId() : null
+                manutencao != null ? manutencao.getId() : null,
+                manutencao != null ? manutencao.getDataRealizacao() : null
         );
     }
 }

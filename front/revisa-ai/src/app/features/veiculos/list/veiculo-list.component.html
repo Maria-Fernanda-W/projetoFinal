@@ -10,16 +10,33 @@
   <div class="pagina">
     <div class="grade">
       @for (v of veiculos; track v.id) {
-        <a class="item cartao" [routerLink]="['/veiculos', v.id]">
-          <span class="item-texto">
-            <strong>{{ v.nome }}</strong>
-            <span class="texto-apoio">{{ v.marca }} {{ v.modelo }} · {{ v.ano }}</span>
-            <span class="rodape">
-              <span class="placa">{{ v.placa }}</span>
-              <span class="texto-apoio">{{ km(v.quilometragemAtual) }}</span>
+        <a class="veiculo cartao" [routerLink]="['/veiculos', v.id]">
+          <span class="topo">
+            <span class="item-texto">
+              <strong>{{ v.nome }}</strong>
+              <span class="texto-apoio">{{ v.marca }} {{ v.modelo }} · {{ v.ano }}</span>
             </span>
+            <span class="placa">{{ v.placa }}</span>
           </span>
-          <mat-icon>chevron_right</mat-icon>
+          <span class="rodape">
+            <span class="item-texto">
+              <span class="texto-apoio">Quilometragem</span>
+              <span class="km">{{ km(v.quilometragemAtual) }}</span>
+            </span>
+            @if (v.dataUltimaQuilometragem) {
+              <span class="texto-apoio">Atualizada em {{ data(v.dataUltimaQuilometragem) }}</span>
+            }
+          </span>
+          @if (pendencias[v.id]; as p) {
+            <span class="selos">
+              @if (p.atrasadas) {
+                <span class="selo erro">{{ p.atrasadas }} {{ p.atrasadas === 1 ? 'atrasada' : 'atrasadas' }}</span>
+              }
+              @if (p.proximas) {
+                <span class="selo aviso">{{ p.proximas }} {{ p.proximas === 1 ? 'próxima' : 'próximas' }}</span>
+              }
+            </span>
+          }
         </a>
       }
     </div>

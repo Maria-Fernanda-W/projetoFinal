@@ -3,6 +3,9 @@
 html {
   color-scheme: light;
 
+  // Altura da faixa "Versão de testes". As telas de altura total descontam este valor.
+  --altura-aviso: calc(24px + env(safe-area-inset-top, 0px));
+
   // Cores de aviso, que não fazem parte do tema do Material (iguais às do protótipo).
   --app-aviso-fundo: #ffdf9e;
   --app-aviso-texto: #5c4300;
@@ -36,6 +39,10 @@ a { color: var(--mat-sys-primary); }
 @media (min-width: 960px) {
   .so-mobile { display: none !important; }
 }
+
+/* Aviso de versão de testes, no canto superior esquerdo */
+.aviso-teste { display: flex; align-items: flex-end; height: var(--altura-aviso); padding: 0 8px 2px; background: var(--mat-sys-surface); }
+.aviso-teste span { padding: 0 8px; border-radius: 10px; background: var(--app-aviso-fundo); color: var(--app-aviso-texto); font-size: 11px; font-weight: 500; line-height: 18px; white-space: nowrap; }
 
 /* Página */
 .pagina {
@@ -95,6 +102,19 @@ button.item { cursor: pointer; }
 .item-texto strong { font-weight: 500; font-size: 14px; line-height: 20px; }
 .item-lado { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 14px; }
 
+.item-lado .editar { color: var(--mat-sys-primary); font-size: 13px; font-weight: 500; }
+.recortado { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Dados somente para leitura (rótulo à esquerda, valor à direita) */
+.dados { margin: 0 0 12px; font-size: 14px; }
+.dados div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.dados dt { color: var(--mat-sys-on-surface-variant); }
+.dados dd { min-width: 0; margin: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+  .pagina.estreita { max-width: 720px; }
+}
+
 /* Selos */
 .selo {
   align-self: flex-start;
@@ -119,6 +139,9 @@ button.item { cursor: pointer; }
 .tabela tr.clicavel { cursor: pointer; }
 .tabela tr.clicavel:hover, .tabela tr.clicavel:focus-visible { background: var(--mat-sys-surface-container); }
 .tabela .direita { text-align: right; white-space: nowrap; }
+.tabela .sem-quebra { white-space: nowrap; }
+.tabela .coluna-texto { min-width: 120px; }
+.tabela .coluna-texto .recortado { overflow-wrap: break-word; word-break: break-word; }
 
 /* Formulários */
 .formulario { display: flex; flex-direction: column; width: 100%; }

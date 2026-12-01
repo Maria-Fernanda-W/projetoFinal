@@ -63,6 +63,18 @@ export const routes: Routes = [
           import('./features/agenda/concluir/agenda-concluir.component').then(m => m.AgendaConcluirComponent)
       },
       {
+        path: 'agenda/:id/editar',
+        data: { nav: 'agenda' },
+        loadComponent: () =>
+          import('./features/agenda/form/agenda-form.component').then(m => m.AgendaFormComponent)
+      },
+      {
+        path: 'agenda/:id',
+        data: { nav: 'agenda' },
+        loadComponent: () =>
+          import('./features/agenda/detalhe/agenda-detalhe.component').then(m => m.AgendaDetalheComponent)
+      },
+      {
         path: 'tipos',
         data: { nav: 'tipos' },
         loadComponent: () => import('./features/tipos/tipos.component').then(m => m.TiposComponent)

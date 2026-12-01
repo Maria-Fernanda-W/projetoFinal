@@ -30,14 +30,24 @@
       <mat-form-field>
         <mat-label>Placa</mat-label>
         <input matInput class="maiusculas" formControlName="placa" maxlength="8" autocapitalize="characters">
-        <mat-error>{{ form.controls.placa.getError('servidor') || 'Campo obrigatório' }}</mat-error>
+        <mat-hint>Formatos: ABC1234 ou ABC1D23</mat-hint>
+        <mat-error>
+          @if (form.controls.placa.hasError('required')) {
+            Campo obrigatório
+          } @else {
+            {{ form.controls.placa.getError('servidor') || 'Use o formato ABC1234 ou ABC1D23' }}
+          }
+        </mat-error>
       </mat-form-field>
 
       @if (!id) {
         <mat-form-field>
           <mat-label>Quilometragem atual</mat-label>
           <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragemInicial" required>
-          <mat-error>Campo obrigatório</mat-error>
+          <mat-error>
+            {{ form.controls.quilometragemInicial.hasError('max') ? 'A quilometragem máxima é 9.999.999'
+               : 'Campo obrigatório' }}
+          </mat-error>
         </mat-form-field>
       }
     </div>

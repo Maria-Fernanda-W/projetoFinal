@@ -1,2 +1,3 @@
 .cartoes { display: grid; gap: 8px; }
 .fab-flutuante.abaixo { bottom: calc(16px + env(safe-area-inset-bottom)); }
+.remover { align-self: flex-start; margin: 4px 0 -4px -12px; }

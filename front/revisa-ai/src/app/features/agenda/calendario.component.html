@@ -16,10 +16,13 @@
                 (click)="selecionar.emit(dia.iso)">
           <span class="numero">{{ dia.numero }}</span>
           @if (dia.itens.length) {
-            <span class="ponto so-mobile" [class.atrasado]="dia.atrasado"></span>
+            <span class="ponto so-mobile" [class.atrasado]="dia.atrasado" [class.concluido]="dia.concluido"></span>
           }
           @for (item of dia.itens.slice(0, 2); track item.id) {
-            <span class="evento so-desktop" [class.atrasado]="item.atrasada">{{ item.tipoManutencaoNome }}</span>
+            <span class="evento so-desktop" [class.atrasado]="item.atrasada"
+                  [class.concluido]="item.status === 'CONCLUIDA'">
+              {{ item.status === 'CONCLUIDA' ? '✓ ' : '' }}{{ item.nome || item.tipoManutencaoNome }}
+            </span>
           }
           @if (dia.itens.length > 2) {
             <span class="mais so-desktop">+{{ dia.itens.length - 2 }}</span>

@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "veiculo")
+// A placa é única para cada usuário (outro usuário pode cadastrar a mesma).
+@Table(name = "veiculo", uniqueConstraints =
+        @UniqueConstraint(name = "uk_veiculo_usuario_placa", columnNames = {"usuario_id", "placa"}))
 @Getter
 @Setter
 public class Veiculo {
@@ -21,7 +23,7 @@ public class Veiculo {
     @Column(nullable = false)
     private String nome;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String placa;
 
     @Column(nullable = false)

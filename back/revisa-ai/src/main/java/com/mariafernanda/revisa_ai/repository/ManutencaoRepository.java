@@ -12,4 +12,6 @@ public interface ManutencaoRepository extends JpaRepository<Manutencao, Long> {
     Optional<Manutencao> findTopByVeiculoIdAndTipoManutencaoIdOrderByDataRealizacaoDesc(Long veiculoId, Long tipoManutencaoId);
 
     List<Manutencao> findByVeiculoUsuarioIdOrderByDataRealizacaoDesc(Long usuarioId);
+
+    List<Manutencao> findByTipoManutencaoId(Long tipoManutencaoId);
 }

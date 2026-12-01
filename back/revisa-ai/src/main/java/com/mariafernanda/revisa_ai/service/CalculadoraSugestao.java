@@ -13,6 +13,10 @@ public final class CalculadoraSugestao {
     /** Usado somente para comparar prazos em dias com prazos em quilômetros na ordenação. */
     private static final int KM_POR_DIA = 35;
 
+    /** A sugestão só aparece quando está atrasada ou perto: até 15 dias ou até 1.000 km do vencimento. */
+    private static final int DIAS_DE_AVISO = 15;
+    private static final int KM_DE_AVISO = 1000;
+
     private CalculadoraSugestao() {
     }
 
@@ -23,7 +27,13 @@ public final class CalculadoraSugestao {
             Integer quilometrosRestantes,
             boolean atrasada,
             long urgencia
-    ) {}
+    ) {
+        public boolean deveAparecer() {
+            return atrasada
+                    || (diasRestantes != null && diasRestantes <= DIAS_DE_AVISO)
+                    || (quilometrosRestantes != null && quilometrosRestantes <= KM_DE_AVISO);
+        }
+    }
 
     public static Optional<Previsao> calcular(LocalDate ultimaData, Integer ultimaQuilometragem,
                                               Integer periodicidadeMeses, Integer periodicidadeKm,

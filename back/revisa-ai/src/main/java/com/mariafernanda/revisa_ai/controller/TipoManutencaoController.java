@@ -38,4 +38,11 @@ public class TipoManutencaoController {
         Long usuarioId = (Long) authentication.getPrincipal();
         return ResponseEntity.ok(service.listarDisponiveisParaUsuario(usuarioId));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id, Authentication authentication) {
+        Long usuarioId = (Long) authentication.getPrincipal();
+        service.excluir(usuarioId, id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -1,5 +1,7 @@
 package com.mariafernanda.revisa_ai.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -99,5 +101,28 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailNaoCadastradoException.class)
     public ResponseEntity<Map<String, String>> handleEmailNaoCadastrado(EmailNaoCadastradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", ex.getMessage()));
+    }
+
+    @ExceptionHandler({PlacaInvalidaException.class, DataInvalidaException.class})
+    public ResponseEntity<Map<String, String>> handleDadoInvalido(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(Map.of("erro", ex.getMessage()));
+    }
+
+    @ExceptionHandler(OperacaoNaoPermitidaException.class)
+    public ResponseEntity<Map<String, String>> handleOperacaoNaoPermitida(OperacaoNaoPermitidaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));
+    }
+
+    /** Corpo que não pode ser lido, como um número grande demais ou uma data mal formada. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleCorpoInvalido(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest().body(Map.of("erro", "Dados inválidos. Confira os valores informados."));
+    }
+
+    /** O banco recusou os dados (proteção extra, caso alguma validação não pegue). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleBanco(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("erro", "Não foi possível salvar. Confira os dados informados."));
     }
 }

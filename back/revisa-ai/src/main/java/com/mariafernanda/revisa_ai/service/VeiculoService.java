@@ -9,11 +9,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class VeiculoService {
+
+    /** Padrão antigo (ABC1234) e Mercosul (ABC1D23). */
+    private static final Pattern FORMATO_PLACA = Pattern.compile("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}");
+    private static final DateTimeFormatter DATA_BR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final VeiculoRepository veiculoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -26,10 +34,7 @@ public class VeiculoService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new UsuarioNaoEncontradoException(usuarioId));
 
-        String placa = normalizarPlaca(dto.placa());
-        if (veiculoRepository.findByPlaca(placa).isPresent()) {
-            throw new PlacaJaCadastradaException(placa);
-        }
+        String placa = validarPlaca(usuarioId, dto.placa(), null);
 
         Veiculo veiculo = new Veiculo();
         veiculo.setUsuario(usuario);
@@ -45,12 +50,7 @@ public class VeiculoService {
     public VeiculoRespostaDTO alterar(Long usuarioId, Long id, VeiculoAlteracaoDTO dto) {
         Veiculo veiculo = buscarDoUsuario(usuarioId, id);
 
-        String placa = normalizarPlaca(dto.placa());
-        veiculoRepository.findByPlaca(placa)
-                .filter(outro -> !outro.getId().equals(id))
-                .ifPresent(outro -> {
-                    throw new PlacaJaCadastradaException(placa);
-                });
+        String placa = validarPlaca(usuarioId, dto.placa(), id);
 
         preencher(veiculo, dto.nome(), placa, dto.marca(), dto.modelo(), dto.ano());
         return paraDTO(veiculoRepository.save(veiculo));
@@ -96,12 +96,60 @@ public class VeiculoService {
         return paraDTO(veiculo);
     }
 
+    /** Corrige o último registro de quilometragem. Se ele veio de uma manutenção, ela é corrigida junto. */
+    @Transactional
+    public VeiculoRespostaDTO corrigirQuilometragem(Long usuarioId, Long id, Long registroId, Integer quilometragem) {
+        Veiculo veiculo = buscarDoUsuario(usuarioId, id);
+        List<HistoricoQuilometragem> historico = historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id);
+        HistoricoQuilometragem ultimo = ultimoRegistro(historico, registroId);
+
+        if (historico.size() > 1 && quilometragem < historico.get(1).getQuilometragem()) {
+            throw new QuilometragemInvalidaException(quilometragem, historico.get(1).getQuilometragem());
+        }
+
+        manutencaoDoRegistro(historico, 0).ifPresent(manutencao -> {
+            manutencao.setQuilometragem(quilometragem);
+            manutencaoRepository.save(manutencao);
+            ultimo.setManutencaoId(manutencao.getId());
+        });
+        ultimo.setQuilometragem(quilometragem);
+        historicoRepository.save(ultimo);
+        return paraDTO(veiculo);
+    }
+
+    /** Exclui o último registro. O primeiro (quilometragem inicial) não pode ser excluído. */
+    @Transactional
+    public void excluirQuilometragem(Long usuarioId, Long id, Long registroId) {
+        buscarDoUsuario(usuarioId, id);
+        List<HistoricoQuilometragem> historico = historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id);
+        HistoricoQuilometragem ultimo = ultimoRegistro(historico, registroId);
+
+        if (historico.size() == 1) {
+            throw new OperacaoNaoPermitidaException(
+                    "A quilometragem inicial do veículo não pode ser excluída, apenas corrigida.");
+        }
+
+        manutencaoDoRegistro(historico, 0).ifPresent(manutencao -> {
+            manutencao.setQuilometragem(null);
+            manutencaoRepository.save(manutencao);
+        });
+        historicoRepository.delete(ultimo);
+    }
+
     /** RF14: histórico de quilometragem, do registro mais recente para o mais antigo. */
     public List<QuilometragemRespostaDTO> listarQuilometragem(Long usuarioId, Long id) {
         buscarDoUsuario(usuarioId, id);
-        return historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id).stream()
-                .map(h -> new QuilometragemRespostaDTO(h.getId(), h.getQuilometragem(), h.getDataRegistro()))
-                .toList();
+        List<HistoricoQuilometragem> historico = historicoRepository.findByVeiculoIdOrderByDataRegistroDesc(id);
+        List<QuilometragemRespostaDTO> resposta = new ArrayList<>();
+        for (int i = 0; i < historico.size(); i++) {
+            HistoricoQuilometragem h = historico.get(i);
+            // Só o último registro pode ser alterado, então só ele precisa informar a manutenção.
+            Optional<Manutencao> manutencao = i == 0 ? manutencaoDoRegistro(historico, i) : Optional.empty();
+            resposta.add(new QuilometragemRespostaDTO(h.getId(), h.getQuilometragem(), h.getDataRegistro(),
+                    manutencao.map(Manutencao::getId).orElse(null),
+                    manutencao.map(this::descrever).orElse(null)));
+        }
+        return resposta;
     }
 
     public void validarPropriedade(Veiculo veiculo, Long usuarioId) {
@@ -125,8 +173,52 @@ public class VeiculoService {
         veiculo.setAno(ano);
     }
 
+    /** Confere o formato e se o próprio usuário já usa a placa em outro veículo. Retorna sem hífen. */
+    private String validarPlaca(Long usuarioId, String informada, Long veiculoId) {
+        String placa = normalizarPlaca(informada);
+        if (!FORMATO_PLACA.matcher(placa).matches()) {
+            throw new PlacaInvalidaException();
+        }
+        boolean repetida = veiculoRepository.findByUsuarioId(usuarioId).stream()
+                .anyMatch(v -> !v.getId().equals(veiculoId) && normalizarPlaca(v.getPlaca()).equals(placa));
+        if (repetida) {
+            throw new PlacaJaCadastradaException(placa);
+        }
+        return placa;
+    }
+
     private String normalizarPlaca(String placa) {
-        return placa.trim().toUpperCase();
+        return placa.trim().toUpperCase().replace("-", "").replace(" ", "");
+    }
+
+    private HistoricoQuilometragem ultimoRegistro(List<HistoricoQuilometragem> historico, Long registroId) {
+        if (historico.isEmpty() || !historico.get(0).getId().equals(registroId)) {
+            throw new OperacaoNaoPermitidaException(
+                    "Só o último registro de quilometragem pode ser alterado ou excluído.");
+        }
+        return historico.get(0);
+    }
+
+    /**
+     * Manutenção que gerou o registro. Registros antigos não guardavam essa ligação: nesse caso procura uma
+     * manutenção do veículo com a mesma quilometragem (a quilometragem inicial nunca vem de manutenção).
+     */
+    private Optional<Manutencao> manutencaoDoRegistro(List<HistoricoQuilometragem> historico, int posicao) {
+        HistoricoQuilometragem registro = historico.get(posicao);
+        if (registro.getManutencaoId() != null) {
+            return manutencaoRepository.findById(registro.getManutencaoId());
+        }
+        if (posicao == historico.size() - 1) {
+            return Optional.empty();
+        }
+        return manutencaoRepository.findByVeiculoIdOrderByDataRealizacaoDesc(registro.getVeiculo().getId()).stream()
+                .filter(m -> registro.getQuilometragem().equals(m.getQuilometragem()))
+                .findFirst();
+    }
+
+    private String descrever(Manutencao m) {
+        String nome = m.getNome().isBlank() ? m.getTipoManutencao().getNome() : m.getNome();
+        return nome + " (" + m.getDataRealizacao().format(DATA_BR) + ")";
     }
 
     private void registrarQuilometragem(Veiculo veiculo, Integer quilometragem) {

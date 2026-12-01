@@ -59,6 +59,7 @@ public class SugestaoService {
 
             CalculadoraSugestao.calcular(m.getDataRealizacao(), m.getQuilometragem(),
                             tipo.getPeriodicidadeMeses(), tipo.getPeriodicidadeKm(), kmAtual, hoje)
+                    .filter(CalculadoraSugestao.Previsao::deveAparecer)
                     .ifPresent(p -> sugestoes.add(new Sugestao(new SugestaoRespostaDTO(
                             veiculo.getId(), veiculo.getNome(), tipo.getId(), tipo.getNome(),
                             m.getDataRealizacao(), p.dataPrevista(), p.quilometragemPrevista(),

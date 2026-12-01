@@ -16,6 +16,7 @@ import { CompartilharDialogComponent } from '../../../shared/compartilhar-dialog
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog.component';
 import { EstadoComponent } from '../../../shared/estado.component';
 import { ListaManutencoesComponent } from '../../../shared/lista-manutencoes.component';
+import { MenuAdicionarComponent } from '../../../shared/menu-adicionar.component';
 import { PageHeaderComponent } from '../../../shared/page-header.component';
 import { AbrirQuilometragemService } from '../../../shared/quilometragem-abrir.service';
 
@@ -23,7 +24,7 @@ import { AbrirQuilometragemService } from '../../../shared/quilometragem-abrir.s
   selector: 'app-veiculo-detalhe',
   standalone: true,
   imports: [RouterLink, MatButtonModule, MatIconModule, EstadoComponent, ListaManutencoesComponent,
-    PageHeaderComponent],
+    MenuAdicionarComponent, PageHeaderComponent],
   templateUrl: './veiculo-detalhe.component.html',
   styleUrl: './veiculo-detalhe.component.scss'
 })

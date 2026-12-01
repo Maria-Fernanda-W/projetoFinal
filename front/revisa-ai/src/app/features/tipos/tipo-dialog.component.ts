@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TipoManutencao } from '../../core/models/tipo-manutencao.model';
 import { TipoManutencaoService } from '../../core/services/tipo-manutencao.service';
 import { mensagemErro } from '../../core/utils/erro';
+import { KM_MAXIMO } from '../../core/utils/limites';
 import { NumeroDirective } from '../../shared/numero.directive';
 
 @Component({
@@ -15,7 +16,8 @@ import { NumeroDirective } from '../../shared/numero.directive';
   standalone: true,
   imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     NumeroDirective],
-  templateUrl: './tipo-dialog.component.html'
+  templateUrl: './tipo-dialog.component.html',
+  styles: '.explicacao { margin-bottom: 20px; }'
 })
 export class TipoDialogComponent {
   private service = inject(TipoManutencaoService);
@@ -24,8 +26,8 @@ export class TipoDialogComponent {
 
   form = inject(FormBuilder).group({
     nome: [this.tipo?.nome ?? '', [Validators.required, Validators.pattern(/.*\S.*/)]],
-    periodicidadeKm: [this.tipo?.periodicidadeKm ?? null, Validators.min(1)],
-    periodicidadeMeses: [this.tipo?.periodicidadeMeses ?? null, Validators.min(1)]
+    periodicidadeKm: [this.tipo?.periodicidadeKm ?? null, [Validators.min(1), Validators.max(KM_MAXIMO)]],
+    periodicidadeMeses: [this.tipo?.periodicidadeMeses ?? null, [Validators.min(1), Validators.max(600)]]
   });
   erro = '';
   salvando = false;
