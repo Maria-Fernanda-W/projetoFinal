@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { LayoutService } from '../core/services/layout.service';
 
 /**
- * Barra superior. Sem "voltar", é uma tela principal (conta e menu no celular);
+ * Barra superior. Sem "voltar", é uma tela principal (menu no celular);
  * com "voltar", mostra a seta. O conteúdo projetado vira as ações da direita.
  */
 @Component({

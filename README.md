@@ -100,5 +100,5 @@ Todos exigem `Authorization: Bearer <token>`, exceto cadastro e login.
 
 - As notificações são opcionais e pedem permissão do navegador. São verificadas quando o aplicativo é
   aberto, no máximo uma vez por dia; não há envio com o aplicativo fechado.
-- O compartilhamento usa o menu do aparelho. Quando o navegador não oferece esse recurso, o histórico
-  é copiado para a área de transferência.
+- O compartilhamento gera um PDF com o histórico de um veículo ou de todos. O envio usa o menu do
+  aparelho (WhatsApp, e-mail etc.). Quando o navegador não oferece esse recurso, o PDF pode ser baixado.

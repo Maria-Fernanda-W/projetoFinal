@@ -8,11 +8,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter, forkJoin, switchMap } from 'rxjs';
 import { Manutencao } from '../../../core/models/manutencao.model';
 import { Veiculo } from '../../../core/models/veiculo.model';
-import { CompartilhamentoService } from '../../../core/services/compartilhamento.service';
 import { ManutencaoService } from '../../../core/services/manutencao.service';
 import { VeiculoService } from '../../../core/services/veiculo.service';
 import { mensagemErro } from '../../../core/utils/erro';
 import { formatarKm } from '../../../core/utils/formato';
+import { CompartilharDialogComponent } from '../../../shared/compartilhar-dialog.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog.component';
 import { EstadoComponent } from '../../../shared/estado.component';
 import { ListaManutencoesComponent } from '../../../shared/lista-manutencoes.component';
@@ -32,7 +32,6 @@ export class VeiculoDetalheComponent implements OnInit {
   private router = inject(Router);
   private veiculoService = inject(VeiculoService);
   private manutencaoService = inject(ManutencaoService);
-  private compartilhamento = inject(CompartilhamentoService);
   private quilometragem = inject(AbrirQuilometragemService);
   private dialogo = inject(MatDialog);
   private avisos = inject(MatSnackBar);
@@ -68,7 +67,8 @@ export class VeiculoDetalheComponent implements OnInit {
   }
 
   compartilhar(): void {
-    this.compartilhamento.compartilhar([this.veiculo!], this.manutencoes);
+    // A janela abre com este veículo já selecionado.
+    this.dialogo.open(CompartilharDialogComponent, { width: '440px', data: { veiculoId: this.id } });
   }
 
   editarManutencao(m: Manutencao): void {

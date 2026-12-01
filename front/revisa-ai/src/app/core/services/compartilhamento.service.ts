@@ -1,70 +1,86 @@
-import { Injectable, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Injectable } from '@angular/core';
 import { Manutencao } from '../models/manutencao.model';
 import { Veiculo } from '../models/veiculo.model';
-import { formatarData, formatarKm, formatarValor } from '../utils/formato';
+import { formatarData, formatarKm, formatarValor, paraIso } from '../utils/formato';
 
-export function textoHistorico(veiculos: Veiculo[], manutencoes: Manutencao[]): string {
-  const blocos = veiculos.map(v => {
-    const linhas = manutencoes
-      .filter(m => m.veiculoId === v.id)
-      .map(m => [
-        formatarData(m.dataRealizacao),
-        `${m.nome} (${m.tipoManutencaoNome})`,
-        m.quilometragem != null ? formatarKm(m.quilometragem) : null,
-        formatarValor(m.valor),
-        m.localRealizado
-      ].filter(Boolean).join(' · '))
-      .map(linha => `- ${linha}`);
-
-    return [
-      `${v.nome} (${v.marca} ${v.modelo} ${v.ano}, placa ${v.placa})`,
-      `Quilometragem atual: ${formatarKm(v.quilometragemAtual)}`,
-      ...(linhas.length ? linhas : ['Nenhuma manutenção registrada.'])
-    ].join('\n');
-  });
-
-  return ['RevisaAi - Histórico de manutenções', ...blocos].join('\n\n');
+/** Linhas da tabela do PDF: manutenções de um veículo, da mais recente para a mais antiga. */
+export function linhasDoVeiculo(veiculo: Veiculo, manutencoes: Manutencao[]): string[][] {
+  return manutencoes
+    .filter(m => m.veiculoId === veiculo.id)
+    .sort((a, b) => b.dataRealizacao.localeCompare(a.dataRealizacao))
+    .map(m => [
+      formatarData(m.dataRealizacao),
+      `${m.nome}\n${m.tipoManutencaoNome}`,
+      m.quilometragem != null ? formatarKm(m.quilometragem) : '-',
+      formatarValor(m.valor),
+      m.localRealizado || '-'
+    ]);
 }
 
-/** RF13: compartilha pelo menu do aparelho; sem esse recurso, copia ou baixa o texto. */
+/** RF13: gera o histórico em PDF e envia pelo menu de compartilhamento do aparelho. */
 @Injectable({ providedIn: 'root' })
 export class CompartilhamentoService {
-  private avisos = inject(MatSnackBar);
 
-  async compartilhar(veiculos: Veiculo[], manutencoes: Manutencao[]): Promise<void> {
-    if (!veiculos.length) {
-      this.avisar('Cadastre um veículo antes de compartilhar o histórico.');
-      return;
-    }
-    const texto = textoHistorico(veiculos, manutencoes);
+  async gerarPdf(veiculos: Veiculo[], manutencoes: Manutencao[]): Promise<File> {
+    // As bibliotecas de PDF só são carregadas quando o usuário pede o arquivo.
+    const { jsPDF } = await import('jspdf');
+    const { autoTable } = await import('jspdf-autotable');
 
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: 'Histórico de manutenções', text: texto });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === 'AbortError') return;
+    const pdf = new jsPDF(); // folha A4, medidas em milímetros
+    pdf.setFontSize(18);
+    pdf.text('RevisaAi - Histórico de manutenções', 14, 18);
+    pdf.setFontSize(10);
+    pdf.text(`Gerado em ${formatarData(paraIso(new Date()))}`, 14, 25);
+
+    let y = 36; // posição vertical do próximo texto
+    for (const v of veiculos) {
+      // Sem espaço para o título e o começo da tabela: passa para a próxima página.
+      if (y > 250) {
+        pdf.addPage();
+        y = 18;
+      }
+      pdf.setFontSize(13);
+      pdf.text(`${v.nome} - ${v.marca} ${v.modelo} ${v.ano}`, 14, y);
+      pdf.setFontSize(10);
+      pdf.text(`Placa: ${v.placa}   Quilometragem atual: ${formatarKm(v.quilometragemAtual)}`, 14, y + 6);
+
+      const linhas = linhasDoVeiculo(v, manutencoes);
+      if (linhas.length) {
+        autoTable(pdf, {
+          startY: y + 10,
+          head: [['Data', 'Manutenção / Tipo', 'Km', 'Valor', 'Local']],
+          body: linhas,
+          headStyles: { fillColor: [0, 92, 187] },
+          rowPageBreak: 'avoid', // não corta uma linha entre duas páginas
+          columnStyles: { 0: { cellWidth: 24 }, 2: { cellWidth: 26 }, 3: { cellWidth: 28 } }
+        });
+        // A biblioteca informa onde a tabela terminou.
+        y = (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 14;
+      } else {
+        pdf.text('Nenhuma manutenção registrada.', 14, y + 13);
+        y += 26;
       }
     }
-    try {
-      await navigator.clipboard.writeText(texto);
-      this.avisar('Histórico copiado. Cole onde quiser enviar.');
-    } catch {
-      this.baixar(texto);
-      this.avisar('Histórico salvo em um arquivo de texto.');
-    }
+
+    const nome = veiculos.length === 1 ? `historico-${veiculos[0].placa}.pdf` : 'historico-veiculos.pdf';
+    return new File([pdf.output('blob')], nome, { type: 'application/pdf' });
   }
 
-  private baixar(texto: string): void {
+  /** Alguns navegadores não permitem compartilhar arquivos. */
+  podeCompartilhar(arquivo: File): boolean {
+    return typeof navigator.canShare === 'function' && navigator.canShare({ files: [arquivo] });
+  }
+
+  /** Precisa ser chamado direto no clique de um botão (exigência do navegador). */
+  compartilhar(arquivo: File): Promise<void> {
+    return navigator.share({ files: [arquivo], title: 'Histórico de manutenções' });
+  }
+
+  baixar(arquivo: File): void {
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
-    link.download = 'historico-manutencoes.txt';
+    link.href = URL.createObjectURL(arquivo);
+    link.download = arquivo.name;
     link.click();
-    URL.revokeObjectURL(link.href);
-  }
-
-  private avisar(mensagem: string): void {
-    this.avisos.open(mensagem, 'OK', { duration: 5000 });
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 }

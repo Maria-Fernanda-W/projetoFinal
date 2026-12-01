@@ -2,18 +2,17 @@ import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { MatSlideToggle, MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { filter, forkJoin, startWith } from 'rxjs';
+import { filter, startWith } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { CompartilhamentoService } from '../../core/services/compartilhamento.service';
 import { LayoutService } from '../../core/services/layout.service';
-import { ManutencaoService } from '../../core/services/manutencao.service';
 import { NotificacaoService } from '../../core/services/notificacao.service';
 import { TabMemoryService } from '../../core/services/tab-memory.service';
-import { VeiculoService } from '../../core/services/veiculo.service';
 import { iniciais } from '../../core/utils/formato';
+import { CompartilharDialogComponent } from '../../shared/compartilhar-dialog.component';
 
 @Component({
   selector: 'app-shell',
@@ -29,9 +28,7 @@ export class ShellComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private auth = inject(AuthService);
   private tabMemory = inject(TabMemoryService);
-  private veiculoService = inject(VeiculoService);
-  private manutencaoService = inject(ManutencaoService);
-  private compartilhamento = inject(CompartilhamentoService);
+  private dialogo = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   layout = inject(LayoutService);
   notificacoes = inject(NotificacaoService);
@@ -71,8 +68,7 @@ export class ShellComponent implements OnInit {
 
   compartilhar(): void {
     this.layout.menuAberto.set(false);
-    forkJoin([this.veiculoService.listar(), this.manutencaoService.listarTodas()])
-      .subscribe(([veiculos, manutencoes]) => this.compartilhamento.compartilhar(veiculos, manutencoes));
+    this.dialogo.open(CompartilharDialogComponent, { width: '440px' });
   }
 
   sair(): void {
