@@ -3,10 +3,9 @@
 .veiculo:hover { border-color: var(--mat-sys-primary); }
 .topo { display: flex; align-items: flex-start; gap: 12px; }
 .topo strong { font-size: 16px; line-height: 24px; }
-/* Placa desenhada como uma plaquinha: borda escura e faixa azul no topo. */
-.placa { flex: none; min-width: 96px; padding: 2px 8px; border: 1px solid #333; border-top: 6px solid var(--mat-sys-primary); border-radius: 6px; background: #fff; color: #111; font-size: 14px; font-weight: 600; letter-spacing: 1px; text-align: center; }
+.placa { flex: none; font-size: 14px; font-weight: 600; letter-spacing: 1px; line-height: 24px; }
 .rodape { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; padding-top: 12px; border-top: 1px solid var(--mat-sys-outline-variant); }
-.km { font-size: 20px; font-weight: 600; line-height: 28px; white-space: nowrap; }
+.km { font-size: 15px; font-weight: 600; line-height: 22px; white-space: nowrap; }
 .selos { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (min-width: 960px) {

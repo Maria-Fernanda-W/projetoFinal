@@ -53,11 +53,11 @@ export class TiposComponent implements OnInit {
     const restaurar = tipo.origemPadraoId !== null;
     const data: ConfirmDialogData = restaurar
       ? {
-        titulo: 'Restaurar o tipo padrão?',
+        titulo: 'Restaurar o Tipo Padrão?',
         mensagem: `Sua versão de "${tipo.nome}" será removida. As manutenções e agendamentos voltam para o padrão.`,
         confirmar: 'Restaurar'
       }
-      : { titulo: 'Excluir tipo?', mensagem: `"${tipo.nome}" deixará de aparecer nas listas.` };
+      : { titulo: 'Excluir Tipo?', mensagem: `"${tipo.nome}" deixará de aparecer nas listas.` };
 
     this.dialogo.open(ConfirmDialogComponent, { data, width: '440px' }).afterClosed().pipe(
       filter(Boolean),
@@ -75,7 +75,12 @@ export class TiposComponent implements OnInit {
   abrir(tipo?: TipoManutencao): void {
     this.dialogo.open(TipoDialogComponent, { data: tipo ?? null, width: '440px', maxWidth: '94vw' })
       .afterClosed()
-      .pipe(filter(Boolean))
-      .subscribe(() => this.carregar());
+      .subscribe(resultado => {
+        if (resultado === 'excluir') {
+          this.excluir(tipo!);
+        } else if (resultado) {
+          this.carregar();
+        }
+      });
   }
 }

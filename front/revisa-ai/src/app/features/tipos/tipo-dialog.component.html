@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>{{ tipo ? 'Editar tipo' : 'Novo tipo' }}</h2>
+<h2 mat-dialog-title>{{ tipo ? 'Editar Tipo' : 'Novo Tipo' }}</h2>
 <form class="formulario" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
   <mat-dialog-content>
     @if (tipo?.padrao) {
@@ -11,12 +11,12 @@
         <mat-error>Campo obrigatório</mat-error>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>A cada quantos km</mat-label>
+        <mat-label>A Cada Quantos km</mat-label>
         <input matInput appNumero="km" inputmode="numeric" formControlName="periodicidadeKm">
         <mat-error>Informe um valor entre 1 e 9.999.999</mat-error>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>A cada quantos meses</mat-label>
+        <mat-label>A Cada Quantos Meses</mat-label>
         <input matInput appNumero="numero" inputmode="numeric" formControlName="periodicidadeMeses">
         <mat-error>Informe um valor entre 1 e 600</mat-error>
       </mat-form-field>
@@ -25,7 +25,12 @@
     @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancelar</button>
-    <button mat-flat-button type="submit" [disabled]="salvando">Salvar</button>
+    <button mat-button type="button" class="cancelar" mat-dialog-close>Cancelar</button>
+    @if (tipo && !tipo.padrao) {
+      <button mat-stroked-button type="button" [class.perigo]="tipo.origemPadraoId === null" (click)="excluir()">
+        {{ tipo.origemPadraoId === null ? 'Excluir' : 'Restaurar Padrão' }}
+      </button>
+    }
+    <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Salvar</button>
   </mat-dialog-actions>
 </form>

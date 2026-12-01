@@ -75,7 +75,7 @@ export class NotificacaoService {
         if (!linhas.length) return;
 
         const resto = linhas.length > 3 ? `\n+${linhas.length - 3} outras` : '';
-        this.mostrar('RevisaAi: manutenções próximas', linhas.slice(0, 3).join('\n') + resto);
+        this.mostrar('RevisaAi: Manutenções Próximas', linhas.slice(0, 3).join('\n') + resto);
         localStorage.setItem(this.chave('ultimaNotificacao'), hoje);
       });
   }

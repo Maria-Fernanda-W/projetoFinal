@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TextFieldModule } from '@angular/cdk/text-field';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,7 +30,7 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
   selector: 'app-manutencao-form',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatDatepickerModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, NumeroDirective, PageHeaderComponent],
+    MatInputModule, MatSelectModule, TextFieldModule, NumeroDirective, PageHeaderComponent],
   templateUrl: './manutencao-form.component.html'
 })
 export class ManutencaoFormComponent implements OnInit {
@@ -125,7 +126,7 @@ export class ManutencaoFormComponent implements OnInit {
 
   excluir(): void {
     const data: ConfirmDialogData = {
-      titulo: 'Excluir manutenção?',
+      titulo: 'Excluir Manutenção?',
       mensagem: 'Ela sairá do histórico. Se veio da agenda, o item volta a ficar pendente.'
     };
     this.dialogo.open(ConfirmDialogComponent, { data, width: '440px' }).afterClosed().pipe(

@@ -18,15 +18,18 @@ import { MatMenuModule } from '@angular/material/menu';
       <button mat-flat-button class="so-desktop" [matMenuTriggerFor]="menu"><mat-icon>add</mat-icon>Adicionar</button>
     }
     <mat-menu #menu="matMenu" xPosition="before" [yPosition]="flutuante ? 'above' : 'below'">
+      <!-- Na tela de um veículo, o agendamento aparece em cima. -->
+      @if (veiculoId) {
+        <a mat-menu-item routerLink="/agenda/novo" [queryParams]="{ veiculoId: veiculoId, origem: 'veiculo' }">
+          <mat-icon>event</mat-icon><span>Agendamento</span>
+        </a>
+      }
       <a mat-menu-item
          [routerLink]="veiculoId ? ['/veiculos', veiculoId, 'manutencoes', 'novo'] : ['/manutencoes/novo']">
         <mat-icon>build</mat-icon><span>Manutenção</span>
       </a>
-      <a mat-menu-item routerLink="/agenda/novo"
-         [queryParams]="veiculoId ? { veiculoId: veiculoId, origem: 'veiculo' } : {}">
-        <mat-icon>event</mat-icon><span>Agendamento</span>
-      </a>
       @if (!veiculoId) {
+        <a mat-menu-item routerLink="/agenda/novo"><mat-icon>event</mat-icon><span>Agendamento</span></a>
         <a mat-menu-item routerLink="/veiculos/novo"><mat-icon>directions_car</mat-icon><span>Veículo</span></a>
       }
     </mat-menu>
@@ -34,6 +37,6 @@ import { MatMenuModule } from '@angular/material/menu';
 })
 export class MenuAdicionarComponent {
   @Input() flutuante = false;
-  /** Na tela de um veículo: mostra manutenção e agendamento já com esse veículo escolhido. */
+  /** Na tela de um veículo: mostra agendamento e manutenção já com esse veículo escolhido. */
   @Input() veiculoId?: number;
 }

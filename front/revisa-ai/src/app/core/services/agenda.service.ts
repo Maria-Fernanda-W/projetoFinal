@@ -13,6 +13,11 @@ export class AgendaService {
     return this.http.get<ItemAgenda[]>(this.url);
   }
 
+  /** Pendentes de um veículo, para a tela dele. */
+  listarPendentesDoVeiculo(veiculoId: number): Observable<ItemAgenda[]> {
+    return this.http.get<ItemAgenda[]>(`${this.url}/veiculo/${veiculoId}`);
+  }
+
   /** Pendentes e concluídos, para a tela da agenda. */
   listarTodos(): Observable<ItemAgenda[]> {
     return this.http.get<ItemAgenda[]>(this.url, { params: { incluirConcluidas: true } });

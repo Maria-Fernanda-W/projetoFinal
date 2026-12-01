@@ -17,7 +17,7 @@ export interface ConfirmDialogData {
     <h2 mat-dialog-title>{{ data.titulo }}</h2>
     <mat-dialog-content>{{ data.mensagem }}</mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button [mat-dialog-close]="false">Cancelar</button>
+      <button mat-button class="cancelar" [mat-dialog-close]="false">Cancelar</button>
       <button mat-stroked-button [class.perigo]="!data.confirmar" [mat-dialog-close]="true">
         {{ data.confirmar ?? 'Excluir' }}
       </button>

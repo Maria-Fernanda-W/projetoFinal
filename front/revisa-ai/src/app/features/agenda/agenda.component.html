@@ -4,9 +4,8 @@
     <mat-button-toggle value="calendario">Calendário</mat-button-toggle>
     <mat-button-toggle value="lista">Lista</mat-button-toggle>
   </mat-button-toggle-group>
-  <a mat-flat-button class="so-desktop" routerLink="/agenda/novo"
-     [queryParams]="{ data: visao === 'calendario' && selecionado >= hoje ? selecionado : null }">
-    <mat-icon>add</mat-icon>Agendar
+  <a mat-flat-button class="so-desktop" routerLink="/agenda/novo" [queryParams]="{ data: dataNova }">
+    <mat-icon>add</mat-icon>Adicionar
   </a>
 </app-page-header>
 
@@ -36,23 +35,42 @@
       <div class="estado">
         <span class="estado-icone"><mat-icon>event</mat-icon></span>
         <p class="texto-apoio">Nenhuma manutenção planejada.</p>
-        <a mat-flat-button routerLink="/agenda/novo">Agendar</a>
+        <a mat-flat-button routerLink="/agenda/novo">Adicionar</a>
       </div>
     } @else {
+      <div class="filtros">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Veículo</mat-label>
+          <mat-select [(ngModel)]="filtroVeiculo" (selectionChange)="filtrar()">
+            <mat-option [value]="0">Todos os Veículos</mat-option>
+            @for (v of veiculos; track v.id) { <mat-option [value]="v.id">{{ v.nome }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Situação</mat-label>
+          <mat-select [(ngModel)]="filtroSituacao" (selectionChange)="filtrar()">
+            @for (s of situacoes; track s) { <mat-option [value]="s">{{ s }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
       <div class="grupos">
         @for (grupo of grupos; track grupo.titulo) {
-          <section [class.vazio]="!grupo.itens.length" [class.concluidas]="grupo.titulo === 'Concluídas'">
+          <section>
             <h2 class="titulo-secao" [class.atrasadas]="grupo.titulo === 'Atrasadas'">{{ grupo.titulo }}</h2>
             @for (item of grupo.itens; track item.id) {
               <app-item-agenda [item]="item" />
-            } @empty {
-              <p class="texto-apoio">Nenhum item.</p>
             }
           </section>
+        } @empty {
+          <p class="texto-apoio">Nenhum item para os filtros escolhidos.</p>
         }
       </div>
     }
   </div>
 }
 
-<app-menu-adicionar [flutuante]="true" />
+<a mat-fab class="fab-flutuante so-mobile" routerLink="/agenda/novo" [queryParams]="{ data: dataNova }"
+   aria-label="Adicionar Agendamento">
+  <mat-icon>add</mat-icon>
+</a>

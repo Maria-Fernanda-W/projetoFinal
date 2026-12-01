@@ -43,6 +43,12 @@ export function situarAgenda(item: ItemAgenda, kmAtual: number, hojeIso: string)
   return { ...item, atrasada: venceuData || venceuKm, prazo };
 }
 
+/** Ordem das listas: primeiro pela data planejada, depois pela quilometragem. */
+export function porPrazo(a: ItemAgenda, b: ItemAgenda): number {
+  return (a.dataAlvo ?? '9999').localeCompare(b.dataAlvo ?? '9999')
+    || (a.quilometragemAlvo ?? Infinity) - (b.quilometragemAlvo ?? Infinity);
+}
+
 export interface Pendencias {
   atrasadas: number;
   proximas: number;

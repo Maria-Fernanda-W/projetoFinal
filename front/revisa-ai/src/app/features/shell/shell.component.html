@@ -8,13 +8,13 @@
       <span class="texto-apoio">{{ email }}</span>
     </div>
     <nav class="menu">
-      <a class="menu-item" routerLink="/tipos"><mat-icon>build</mat-icon>Tipos de manutenção</a>
+      <a class="menu-item" routerLink="/tipos"><mat-icon>build</mat-icon>Tipos de Manutenção</a>
       <label class="menu-item">
         <mat-icon>notifications</mat-icon><span class="cresce">Notificações</span>
         <mat-slide-toggle hideIcon aria-label="Notificações" [checked]="notificacoes.ativas()"
                           (change)="alternarNotificacoes($event)" />
       </label>
-      <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar histórico</button>
+      <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
       <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
     </nav>
   </mat-sidenav>
@@ -30,7 +30,7 @@
           </a>
         }
         <a class="menu-item" [class.ativo]="navAtivo === 'tipos'" routerLink="/tipos">
-          <mat-icon>build</mat-icon>Tipos de manutenção
+          <mat-icon>build</mat-icon>Tipos de Manutenção
         </a>
       </nav>
       <nav class="menu rodape">
@@ -39,7 +39,7 @@
           <mat-slide-toggle hideIcon aria-label="Notificações" [checked]="notificacoes.ativas()"
                             (change)="alternarNotificacoes($event)" />
         </label>
-        <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar histórico</button>
+        <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
         <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
       </nav>
       <div class="usuario">

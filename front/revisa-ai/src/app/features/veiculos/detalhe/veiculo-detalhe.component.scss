@@ -1,10 +1,16 @@
-.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.acoes > * { height: 48px; }
+.editar { height: 48px; margin-top: 12px; }
 
-/* Dados e histórico lado a lado só em telas largas, para a tabela não ficar espremida. */
+/* Título "Agendamentos": o clique abre e fecha a região. */
+.recolher { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.agendamentos { display: grid; gap: 8px; padding-bottom: 4px; }
+.botao-mais { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+
 @media (min-width: 960px) {
   .duas-colunas { grid-template-columns: minmax(0, 1fr); }
+  .agendamentos { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 }
+/* Telas largas: dados e agendamentos lado a lado; o histórico usa a largura toda, abaixo. */
 @media (min-width: 1280px) {
-  .duas-colunas { grid-template-columns: 320px minmax(0, 1fr); }
+  .duas-colunas { grid-template-columns: 400px minmax(0, 1fr); }
+  .historico { grid-column: 1 / -1; }
 }

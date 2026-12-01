@@ -81,7 +81,7 @@ export class QuilometragemComponent implements OnInit {
       return;
     }
     this.confirmar({
-      titulo: 'Alterar também a manutenção?',
+      titulo: 'Alterar Também a Manutenção?',
       mensagem: `Este valor veio da manutenção ${registro.manutencaoDescricao}. `
         + `A quilometragem dela também passará a ser ${formatarKm(km)}.`,
       confirmar: 'Alterar'
@@ -95,7 +95,7 @@ export class QuilometragemComponent implements OnInit {
       mensagem = `Este valor veio da manutenção ${registro.manutencaoDescricao}, que ficará sem quilometragem. `
         + mensagem;
     }
-    this.confirmar({ titulo: `Excluir o registro de ${formatarKm(registro.quilometragem)}?`, mensagem },
+    this.confirmar({ titulo: `Excluir o Registro de ${formatarKm(registro.quilometragem)}?`, mensagem },
       this.service.excluirQuilometragem(this.veiculo.id, registro.id));
   }
 

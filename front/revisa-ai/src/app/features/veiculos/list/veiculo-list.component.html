@@ -1,5 +1,7 @@
 <app-page-header titulo="Veículos">
-  @if (veiculos.length) { <app-menu-adicionar /> }
+  @if (veiculos.length) {
+    <a mat-flat-button class="so-desktop" routerLink="/veiculos/novo"><mat-icon>add</mat-icon>Adicionar</a>
+  }
 </app-page-header>
 
 @if (carregando) {
@@ -42,5 +44,7 @@
     </div>
   </div>
 
-  <app-menu-adicionar [flutuante]="true" />
+  <a mat-fab class="fab-flutuante so-mobile" routerLink="/veiculos/novo" aria-label="Adicionar Veículo">
+    <mat-icon>add</mat-icon>
+  </a>
 }

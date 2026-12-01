@@ -44,7 +44,7 @@
         }
         @if (sugestoes.length > 3) {
           <button mat-button class="botao-largo" (click)="todasSugestoes = !todasSugestoes">
-            {{ todasSugestoes ? 'Ver menos' : 'Ver todas (' + sugestoes.length + ')' }}
+            {{ todasSugestoes ? 'Ver Menos' : 'Ver Todas (' + sugestoes.length + ')' }}
           </button>
         }
       </mat-expansion-panel>
@@ -52,7 +52,7 @@
       <mat-expansion-panel class="painel" [expanded]="true" [disabled]="layout.desktop"
                            [hideToggle]="layout.desktop">
         <mat-expansion-panel-header>
-          <mat-panel-title class="titulo-secao">Histórico de manutenções</mat-panel-title>
+          <mat-panel-title class="titulo-secao">Histórico de Manutenções</mat-panel-title>
         </mat-expansion-panel-header>
         <app-lista-manutencoes [manutencoes]="manutencoes" [mostrarVeiculo]="true" (selecionar)="editar($event)" />
       </mat-expansion-panel>

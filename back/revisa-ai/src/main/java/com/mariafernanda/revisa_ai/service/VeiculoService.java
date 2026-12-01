@@ -11,7 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -75,8 +77,15 @@ public class VeiculoService {
         if (!usuarioIdAutenticado.equals(usuarioIdConsultado)) {
             throw new AcessoNegadoException();
         }
+        // Último registro de quilometragem de cada veículo, com uma única consulta.
+        Map<Long, HistoricoQuilometragem> ultimos = new HashMap<>();
+        for (HistoricoQuilometragem h
+                : historicoRepository.findByVeiculoUsuarioIdOrderByDataRegistroDesc(usuarioIdConsultado)) {
+            ultimos.putIfAbsent(h.getVeiculo().getId(), h);
+        }
+
         return veiculoRepository.findByUsuarioId(usuarioIdConsultado).stream()
-                .map(this::paraDTO)
+                .map(v -> paraDTO(v, Optional.ofNullable(ultimos.get(v.getId()))))
                 .toList();
     }
 
@@ -230,7 +239,10 @@ public class VeiculoService {
     }
 
     private VeiculoRespostaDTO paraDTO(Veiculo v) {
-        var ultimo = historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(v.getId());
+        return paraDTO(v, historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(v.getId()));
+    }
+
+    private VeiculoRespostaDTO paraDTO(Veiculo v, Optional<HistoricoQuilometragem> ultimo) {
         return new VeiculoRespostaDTO(v.getId(), v.getNome(), v.getPlaca(), v.getMarca(), v.getModelo(), v.getAno(),
                 ultimo.map(HistoricoQuilometragem::getQuilometragem).orElse(0),
                 ultimo.map(HistoricoQuilometragem::getDataRegistro).orElse(null));

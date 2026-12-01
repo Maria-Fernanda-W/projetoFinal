@@ -1,6 +1,6 @@
-<app-page-header [titulo]="id ? 'Editar manutenção' : 'Nova manutenção'" [voltar]="voltar" />
+<app-page-header [titulo]="id ? 'Editar Manutenção' : 'Nova Manutenção'" [voltar]="voltar" />
 
-<div class="pagina">
+<div class="pagina alta">
   <form class="formulario cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
     <div class="campos">
       <mat-form-field>
@@ -12,7 +12,7 @@
       </mat-form-field>
 
       <mat-form-field>
-        <mat-label>Tipo de manutenção</mat-label>
+        <mat-label>Tipo de Manutenção</mat-label>
         <mat-select formControlName="tipoManutencaoId">
           @for (t of tipos; track t.id) { <mat-option [value]="t.id">{{ rotuloTipo(t, tipos) }}</mat-option> }
         </mat-select>
@@ -20,7 +20,7 @@
       </mat-form-field>
 
       <mat-form-field>
-        <mat-label>Nome (opcional)</mat-label>
+        <mat-label>Nome (Opcional)</mat-label>
         <input matInput formControlName="nome" maxlength="150">
         <mat-hint>Sem nome, aparece o tipo</mat-hint>
       </mat-form-field>
@@ -62,17 +62,18 @@
         <input matInput formControlName="localRealizado" maxlength="150">
       </mat-form-field>
 
-      <mat-form-field class="largura-total">
+      <mat-form-field class="largura-total campo-observacao">
         <mat-label>Observação</mat-label>
-        <textarea matInput formControlName="observacoes" rows="2" maxlength="255"></textarea>
+        <textarea matInput cdkTextareaAutosize cdkAutosizeMinRows="3" formControlName="observacoes"
+                  maxlength="255"></textarea>
       </mat-form-field>
     </div>
 
     @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
 
     <div class="acoes-formulario">
+      <a mat-button class="so-desktop cancelar" [routerLink]="voltar">Cancelar</a>
       @if (id) { <button mat-stroked-button type="button" class="perigo" (click)="excluir()">Excluir</button> }
-      <a mat-button class="so-desktop" [routerLink]="voltar">Cancelar</a>
       <button mat-flat-button type="submit" class="principal" [disabled]="salvando">
         {{ id ? 'Salvar' : 'Cadastrar' }}
       </button>

@@ -17,11 +17,22 @@ import { NumeroDirective } from '../../shared/numero.directive';
   imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     NumeroDirective],
   templateUrl: './tipo-dialog.component.html',
-  styles: '.explicacao { margin-bottom: 20px; }'
+  styles: `
+    .explicacao { margin-bottom: 20px; }
+    mat-dialog-actions .mdc-button { height: 48px; }
+    /* Botões mais justos para os três caberem na mesma linha. */
+    mat-dialog-actions .mdc-button { min-width: 0; padding: 0 12px; }
+    mat-dialog-actions .principal { min-width: 96px; }
+    @media (max-width: 599.98px) {
+      mat-dialog-actions { padding-inline: 12px; }
+      mat-dialog-actions .mdc-button { padding: 0 10px; }
+      mat-dialog-actions .principal { min-width: 76px; }
+    }
+  `
 })
 export class TipoDialogComponent {
   private service = inject(TipoManutencaoService);
-  private dialogo = inject<MatDialogRef<TipoDialogComponent, boolean>>(MatDialogRef);
+  private dialogo = inject<MatDialogRef<TipoDialogComponent, boolean | 'excluir'>>(MatDialogRef);
   tipo = inject<TipoManutencao | null>(MAT_DIALOG_DATA);
 
   form = inject(FormBuilder).group({
@@ -31,6 +42,11 @@ export class TipoDialogComponent {
   });
   erro = '';
   salvando = false;
+
+  /** A tela de tipos pede a confirmação e faz a exclusão. */
+  excluir(): void {
+    this.dialogo.close('excluir');
+  }
 
   salvar(): void {
     if (this.form.invalid || this.salvando) {

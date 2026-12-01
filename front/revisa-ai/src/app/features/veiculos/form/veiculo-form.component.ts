@@ -3,13 +3,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { filter, switchMap } from 'rxjs';
 import { TabMemoryService } from '../../../core/services/tab-memory.service';
 import { VeiculoService } from '../../../core/services/veiculo.service';
 import { mensagemErro } from '../../../core/utils/erro';
 import { FORMATO_PLACA, KM_MAXIMO } from '../../../core/utils/limites';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog.component';
 import { NumeroDirective } from '../../../shared/numero.directive';
 import { PageHeaderComponent } from '../../../shared/page-header.component';
 
@@ -29,6 +32,7 @@ export class VeiculoFormComponent implements OnInit {
   private service = inject(VeiculoService);
   private avisos = inject(MatSnackBar);
   private tabMemory = inject(TabMemoryService);
+  private dialogo = inject(MatDialog);
 
   readonly id = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly anoMaximo = new Date().getFullYear() + 1;
@@ -44,6 +48,8 @@ export class VeiculoFormComponent implements OnInit {
   });
   erro = '';
   salvando = false;
+  /** Nome gravado, usado na confirmação de exclusão. */
+  private nomeGravado = '';
 
   ngOnInit(): void {
     if (!this.id) return;
@@ -52,6 +58,7 @@ export class VeiculoFormComponent implements OnInit {
     this.service.buscarPorId(this.id).subscribe(veiculo => {
       if (veiculo) {
         this.form.patchValue(veiculo);
+        this.nomeGravado = veiculo.nome;
       } else {
         this.router.navigate(['/veiculos']);
       }
@@ -91,6 +98,23 @@ export class VeiculoFormComponent implements OnInit {
           this.erro = mensagem;
         }
       }
+    });
+  }
+
+  excluir(): void {
+    const data: ConfirmDialogData = {
+      titulo: 'Excluir Veículo?',
+      mensagem: `O histórico, as manutenções e a agenda do ${this.nomeGravado} também serão excluídos.`
+    };
+    this.dialogo.open(ConfirmDialogComponent, { data, width: '440px' }).afterClosed().pipe(
+      filter(Boolean),
+      switchMap(() => this.service.deletar(this.id!))
+    ).subscribe({
+      next: () => {
+        this.avisos.open('Veículo excluído.', 'OK', { duration: 4000 });
+        this.router.navigate(['/veiculos']);
+      },
+      error: (e: HttpErrorResponse) => this.erro = mensagemErro(e, 'Não foi possível excluir o veículo.')
     });
   }
 }

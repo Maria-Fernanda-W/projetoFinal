@@ -6,16 +6,16 @@
   <div class="pagina estreita">
     <section class="cartao">
       <div class="cartao-topo">
-        <h2 class="titulo-secao">Dados do agendamento</h2>
+        <h2 class="titulo-secao">Dados do Agendamento</h2>
         <span class="selo cinza">Realizado</span>
       </div>
       <dl class="dados">
         <div><dt>Veículo</dt><dd>{{ item.veiculoNome }}</dd></div>
-        <div><dt>Tipo de manutenção</dt><dd>{{ item.tipoManutencaoNome }}</dd></div>
+        <div><dt>Tipo de Manutenção</dt><dd>{{ item.tipoManutencaoNome }}</dd></div>
         <div><dt>Nome</dt><dd>{{ item.nome || '-' }}</dd></div>
-        <div><dt>Data planejada</dt><dd>{{ item.dataAlvo ? data(item.dataAlvo) : '-' }}</dd></div>
+        <div><dt>Data Planejada</dt><dd>{{ item.dataAlvo ? data(item.dataAlvo) : '-' }}</dd></div>
         <div>
-          <dt>Quilometragem planejada</dt>
+          <dt>Quilometragem Planejada</dt>
           <dd>{{ item.quilometragemAlvo === null ? '-' : km(item.quilometragemAlvo) }}</dd>
         </div>
       </dl>
@@ -24,7 +24,7 @@
     @if (manutencao; as m) {
       <section class="cartao">
         <div class="cartao-topo">
-          <h2 class="titulo-secao">Manutenção gerada</h2>
+          <h2 class="titulo-secao">Manutenção Gerada</h2>
         </div>
         <dl class="dados">
           <div><dt>Nome</dt><dd>{{ m.nome || m.tipoManutencaoNome }}</dd></div>
@@ -37,7 +37,7 @@
         </dl>
         <a mat-stroked-button class="botao-largo"
            [routerLink]="['/veiculos', m.veiculoId, 'manutencoes', m.id, 'editar']"
-           [queryParams]="{ origem: 'agenda' }">Abrir manutenção</a>
+           [queryParams]="{ origem: 'agenda' }">Abrir Manutenção</a>
       </section>
     }
   </div>

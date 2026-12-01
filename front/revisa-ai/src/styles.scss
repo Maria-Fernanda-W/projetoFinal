@@ -148,16 +148,29 @@ button.item { cursor: pointer; }
 .campos { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 16px; row-gap: 4px; }
 .campos mat-form-field { width: 100%; }
 .acoes-formulario { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
-.acoes-formulario .principal { flex: 1; }
+/* Salvar/Cadastrar com o mesmo tamanho em todos os formulários. */
+.acoes-formulario > .mdc-button { height: 48px; }
+.acoes-formulario .principal { min-width: 140px; }
+/* Cancelar sempre bem à esquerda; os demais botões ficam à direita. */
+.acoes-formulario .cancelar, .mat-mdc-dialog-actions .cancelar { margin-right: auto; }
 .mensagem-erro { color: var(--mat-sys-error); font-size: 13px; margin-bottom: 8px; }
 @media (min-width: 960px) {
   .formulario.cartao { padding: 32px; }
   .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .campos .largura-total { grid-column: 1 / -1; }
-  .acoes-formulario .principal { flex: 0 0 240px; }
 }
 @media (max-width: 959.98px) {
   .formulario.cartao { background: transparent; border: 0; padding: 4px 0 0; }
+
+  /* O campo de observação ocupa toda a altura que sobra na tela. */
+  .pagina.alta { min-height: calc(100dvh - var(--altura-aviso) - 64px); padding-bottom: 16px; }
+  .pagina.alta > .formulario { flex: 1; }
+  .pagina.alta .campos { display: flex; flex: 1; flex-direction: column; }
+  .pagina.alta .campo-observacao { flex: 1; min-height: 200px; }
+  .campo-observacao .mat-mdc-text-field-wrapper { flex: 1; }
+  .campo-observacao .mat-mdc-form-field-flex { height: 100%; }
+  .campo-observacao .mat-mdc-form-field-infix { display: flex; flex-direction: column; align-self: stretch; }
+  .campo-observacao textarea { flex: 1 0 auto; }
 }
 
 /* Variações de botão */
@@ -173,7 +186,13 @@ button.item { cursor: pointer; }
 .botao-largo { width: 100%; }
 
 /* Botões principais dos formulários e do detalhe do veículo */
-.formulario button[type='submit'], .acoes-formulario .principal, .botao-largo.tonal { height: 48px; }
+.formulario button[type='submit'], .botao-largo.tonal { height: 48px; }
+
+/* Celular: botões das janelas mais justos para caberem na mesma linha. */
+@media (max-width: 599.98px) {
+  .mat-mdc-dialog-container .mat-mdc-dialog-actions.mat-mdc-dialog-actions { padding-inline: 12px; }
+  .mat-mdc-dialog-actions.mat-mdc-dialog-actions .mdc-button { min-width: 0; padding: 0 10px; }
+}
 
 /* Estado vazio e carregamento */
 .estado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 24px; text-align: center; }

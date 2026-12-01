@@ -6,10 +6,10 @@
   </section>
 
   <div class="painel">
-    <app-page-header class="so-mobile" titulo="Criar conta" [voltar]="['/login']" />
+    <app-page-header class="so-mobile" titulo="Criar Conta" [voltar]="['/login']" />
 
     <form class="formulario caixa" #form="ngForm" (ngSubmit)="cadastrar(form, campoEmail)" novalidate>
-      <h1 class="so-desktop">Criar conta</h1>
+      <h1 class="so-desktop">Criar Conta</h1>
 
       <mat-form-field>
         <mat-label>Nome</mat-label>
@@ -40,7 +40,7 @@
       @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
 
       <button mat-flat-button type="submit" [disabled]="enviando">Cadastrar</button>
-      <a mat-button class="so-desktop" routerLink="/login">Voltar para o login</a>
+      <a mat-button class="so-desktop" routerLink="/login">Voltar para o Login</a>
     </form>
   </div>
 </div>

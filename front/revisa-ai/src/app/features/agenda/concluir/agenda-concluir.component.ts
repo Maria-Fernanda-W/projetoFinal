@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TextFieldModule } from '@angular/cdk/text-field';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,7 +23,7 @@ import { PageHeaderComponent } from '../../../shared/page-header.component';
   selector: 'app-agenda-concluir',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule,
-    MatInputModule, EstadoComponent, NumeroDirective, PageHeaderComponent],
+    MatInputModule, TextFieldModule, EstadoComponent, NumeroDirective, PageHeaderComponent],
   templateUrl: './agenda-concluir.component.html',
   styleUrl: './agenda-concluir.component.scss'
 })
@@ -35,6 +36,10 @@ export class AgendaConcluirComponent implements OnInit {
 
   private readonly id = Number(this.route.snapshot.paramMap.get('id'));
   readonly hoje = new Date();
+  /** Volta para a tela do veículo quando foi aberto por ela; senão, para a agenda. */
+  readonly voltar: unknown[] = this.route.snapshot.queryParamMap.get('origem') === 'veiculo'
+    ? ['/veiculos', Number(this.route.snapshot.queryParamMap.get('veiculoId'))]
+    : ['/agenda'];
 
   form = this.fb.group({
     nome: [''], // opcional; começa com o nome dado no agendamento
@@ -104,6 +109,6 @@ export class AgendaConcluirComponent implements OnInit {
 
   private concluir(mensagem: string): void {
     this.avisos.open(mensagem, 'OK', { duration: 4000 });
-    this.router.navigate(['/agenda']);
+    this.router.navigate(this.voltar);
   }
 }

@@ -68,7 +68,7 @@ export class ShellComponent implements OnInit {
 
   compartilhar(): void {
     this.layout.menuAberto.set(false);
-    this.dialogo.open(CompartilharDialogComponent, { width: '440px' });
+    this.dialogo.open(CompartilharDialogComponent, { width: '440px', maxWidth: '94vw' });
   }
 
   sair(): void {

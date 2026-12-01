@@ -40,6 +40,12 @@ public class SugestaoService {
             agendados.add(new Chave(agenda.getVeiculo().getId(), tipo.getId()));
         }
 
+        // Quilometragem atual de cada veículo, com uma única consulta (o primeiro registro é o mais recente).
+        Map<Long, Integer> kmAtuais = new HashMap<>();
+        for (HistoricoQuilometragem h : historicoRepository.findByVeiculoUsuarioIdOrderByDataRegistroDesc(usuarioId)) {
+            kmAtuais.putIfAbsent(h.getVeiculo().getId(), h.getQuilometragem());
+        }
+
         Set<Chave> analisados = new HashSet<>();
         List<Sugestao> sugestoes = new ArrayList<>();
         LocalDate hoje = LocalDate.now();
@@ -53,9 +59,7 @@ public class SugestaoService {
                 continue;
             }
 
-            int kmAtual = historicoRepository.findTopByVeiculoIdOrderByDataRegistroDesc(veiculo.getId())
-                    .map(HistoricoQuilometragem::getQuilometragem)
-                    .orElse(0);
+            int kmAtual = kmAtuais.getOrDefault(veiculo.getId(), 0);
 
             CalculadoraSugestao.calcular(m.getDataRealizacao(), m.getQuilometragem(),
                             tipo.getPeriodicidadeMeses(), tipo.getPeriodicidadeKm(), kmAtual, hoje)

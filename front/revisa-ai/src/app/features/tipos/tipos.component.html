@@ -1,7 +1,7 @@
 <!-- No notebook esta tela faz parte do menu lateral, por isso não mostra "voltar". -->
-<app-page-header class="so-mobile" titulo="Tipos de manutenção" [voltar]="voltar" />
-<app-page-header class="so-desktop" titulo="Tipos de manutenção">
-  <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon>Novo tipo</button>
+<app-page-header class="so-mobile" titulo="Tipos de Manutenção" [voltar]="voltar" />
+<app-page-header class="so-desktop" titulo="Tipos de Manutenção">
+  <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon>Adicionar</button>
 </app-page-header>
 
 @if (carregando) {
@@ -10,22 +10,14 @@
   <div class="pagina">
     <div class="cartoes so-mobile">
       @for (t of tipos; track t.id) {
-        <div class="item cartao">
+        <button type="button" class="item cartao" (click)="abrir(t)">
           <span class="item-texto">
             <strong>{{ t.nome }}</strong>
             <span class="texto-apoio">{{ periodicidade(t) }}</span>
             <span class="selo" [class.cinza]="t.padrao">{{ t.padrao ? 'Padrão' : 'Personalizado' }}</span>
-            @if (!t.padrao) {
-              <button mat-button type="button" class="remover" [class.perigo]="t.origemPadraoId === null"
-                      (click)="excluir(t)">
-                {{ t.origemPadraoId === null ? 'Excluir' : 'Restaurar padrão' }}
-              </button>
-            }
           </span>
-          <button mat-icon-button [attr.aria-label]="'Editar ' + t.nome" (click)="abrir(t)">
-            <mat-icon>edit</mat-icon>
-          </button>
-        </div>
+          <mat-icon aria-hidden="true">edit</mat-icon>
+        </button>
       }
     </div>
 
@@ -33,16 +25,28 @@
       <table class="tabela">
         <thead><tr><th>Tipo</th><th>Intervalo</th><th>Origem</th><th class="direita">Ação</th></tr></thead>
         <tbody>
+          <!-- O clique na linha (ou no lápis) abre a edição. -->
           @for (t of tipos; track t.id) {
-            <tr>
+            <tr class="clicavel" (click)="abrir(t)">
               <td>{{ t.nome }}</td>
               <td>{{ periodicidade(t) }}</td>
               <td><span class="selo" [class.cinza]="t.padrao">{{ t.padrao ? 'Padrão' : 'Personalizado' }}</span></td>
               <td class="direita">
-                <button mat-button [attr.aria-label]="'Editar ' + t.nome" (click)="abrir(t)">Editar</button>
-                @if (!t.padrao) {
-                  <button mat-button [class.perigo]="t.origemPadraoId === null" (click)="excluir(t)">
-                    {{ t.origemPadraoId === null ? 'Excluir' : 'Restaurar padrão' }}
+                <button mat-icon-button type="button" title="Editar" [attr.aria-label]="'Editar ' + t.nome">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (t.padrao) {
+                  <span class="sem-botao"></span>
+                } @else if (t.origemPadraoId === null) {
+                  <button mat-icon-button type="button" class="perigo" title="Excluir"
+                          [attr.aria-label]="'Excluir ' + t.nome" (click)="$event.stopPropagation(); excluir(t)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                } @else {
+                  <button mat-icon-button type="button" title="Restaurar Padrão"
+                          [attr.aria-label]="'Restaurar padrão de ' + t.nome"
+                          (click)="$event.stopPropagation(); excluir(t)">
+                    <mat-icon>restore</mat-icon>
                   </button>
                 }
               </td>
@@ -53,7 +57,7 @@
     </div>
   </div>
 
-  <button mat-fab class="fab-flutuante abaixo so-mobile" aria-label="Novo tipo" (click)="abrir()">
+  <button mat-fab class="fab-flutuante abaixo so-mobile" aria-label="Adicionar Tipo" (click)="abrir()">
     <mat-icon>add</mat-icon>
   </button>
 }

@@ -14,7 +14,7 @@ import { ManutencaoService } from '../core/services/manutencao.service';
 import { VeiculoService } from '../core/services/veiculo.service';
 import { mensagemErro } from '../core/utils/erro';
 
-/** Valor da opção "Todos os veículos" (nenhum veículo tem id 0). */
+/** Valor da opção "Todos os Veículos" (nenhum veículo tem id 0). */
 const TODOS = 0;
 
 /**
@@ -26,7 +26,7 @@ const TODOS = 0;
   standalone: true,
   imports: [FormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatSelectModule],
   template: `
-    <h2 mat-dialog-title>Compartilhar histórico</h2>
+    <h2 mat-dialog-title>Compartilhar Histórico</h2>
 
     <mat-dialog-content>
       @if (carregando) {
@@ -35,7 +35,7 @@ const TODOS = 0;
         <mat-form-field class="campo">
           <mat-label>Veículo</mat-label>
           <mat-select name="veiculo" [(ngModel)]="veiculoId" (selectionChange)="limpar()" [disabled]="gerando">
-            <mat-option [value]="todos">Todos os veículos</mat-option>
+            <mat-option [value]="todos">Todos os Veículos</mat-option>
             @for (v of veiculos; track v.id) {
               <mat-option [value]="v.id">{{ v.nome }} - {{ v.placa }}</mat-option>
             }
@@ -51,7 +51,7 @@ const TODOS = 0;
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Fechar</button>
+      <button mat-button class="cancelar" mat-dialog-close>Cancelar</button>
       @if (arquivo) {
         <button mat-button (click)="baixar()"><mat-icon>download</mat-icon>Baixar</button>
         @if (podeCompartilhar) {

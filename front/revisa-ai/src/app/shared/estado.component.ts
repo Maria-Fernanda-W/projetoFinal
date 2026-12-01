@@ -11,7 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     <div class="estado">
       @if (erro) {
         <p role="alert">{{ erro }}</p>
-        <button mat-stroked-button (click)="tentar.emit()">Tentar novamente</button>
+        <button mat-stroked-button (click)="tentar.emit()">Tentar Novamente</button>
       } @else {
         <mat-spinner diameter="40" aria-label="Carregando" />
       }

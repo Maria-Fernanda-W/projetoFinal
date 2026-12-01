@@ -1,3 +1,5 @@
 .cartoes { display: grid; gap: 8px; }
 .fab-flutuante.abaixo { bottom: calc(16px + env(safe-area-inset-bottom)); }
-.remover { align-self: flex-start; margin: 4px 0 -4px -12px; }
+/* Mantém os lápis alinhados nas linhas sem lixeira. */
+.sem-botao { display: inline-block; width: 48px; vertical-align: middle; }
+.perigo mat-icon { color: var(--mat-sys-error); }

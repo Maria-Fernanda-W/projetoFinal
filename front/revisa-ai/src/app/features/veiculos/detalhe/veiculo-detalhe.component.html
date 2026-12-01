@@ -1,6 +1,6 @@
 <app-page-header [titulo]="veiculo?.nome ?? 'Veículo'" [voltar]="['/veiculos']">
   @if (veiculo) {
-    <button mat-icon-button class="so-mobile" aria-label="Compartilhar histórico" (click)="compartilhar()">
+    <button mat-icon-button class="so-mobile" aria-label="Compartilhar Histórico" (click)="compartilhar()">
       <mat-icon>share</mat-icon>
     </button>
     <button mat-stroked-button class="so-desktop" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar</button>
@@ -18,19 +18,44 @@
           <div><dt>Marca</dt><dd>{{ veiculo.marca }}</dd></div>
           <div><dt>Modelo</dt><dd>{{ veiculo.modelo }}</dd></div>
           <div><dt>Ano</dt><dd>{{ veiculo.ano }}</dd></div>
-          <div><dt>Quilometragem atual</dt><dd>{{ km(veiculo.quilometragemAtual) }}</dd></div>
+          <div><dt>Quilometragem Atual</dt><dd>{{ km(veiculo.quilometragemAtual) }}</dd></div>
         </dl>
-        <button mat-flat-button class="tonal botao-largo" (click)="atualizarKm()">Atualizar quilometragem</button>
-        <div class="acoes">
-          <a mat-stroked-button [routerLink]="['/veiculos', id, 'editar']">Editar</a>
-          <button mat-stroked-button class="perigo" (click)="excluir()">Excluir</button>
-        </div>
+        <button mat-flat-button class="tonal botao-largo" (click)="atualizarKm()">Atualizar Quilometragem</button>
+        <a mat-stroked-button class="botao-largo editar" [routerLink]="['/veiculos', id, 'editar']">Editar</a>
       </section>
 
       <section class="cartao">
         <div class="cartao-topo">
-          <h2 class="titulo-secao">Histórico de manutenções</h2>
-          <app-menu-adicionar [veiculoId]="id" />
+          <h2 class="titulo-secao">
+            <button type="button" class="recolher" [attr.aria-expanded]="mostrarAgenda"
+                    (click)="mostrarAgenda = !mostrarAgenda">
+              Agendamentos<mat-icon>{{ mostrarAgenda ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </h2>
+          <a mat-icon-button class="so-desktop botao-mais" aria-label="Adicionar Agendamento"
+             title="Adicionar Agendamento" routerLink="/agenda/novo"
+             [queryParams]="{ veiculoId: id, origem: 'veiculo' }">
+            <mat-icon>add</mat-icon>
+          </a>
+        </div>
+        @if (mostrarAgenda) {
+          <div class="agendamentos">
+            @for (item of agendamentos; track item.id) {
+              <app-item-agenda [item]="item" [telaDoVeiculo]="true" />
+            } @empty {
+              <p class="texto-apoio">Nenhum agendamento pendente.</p>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="cartao historico">
+        <div class="cartao-topo">
+          <h2 class="titulo-secao">Histórico de Manutenções</h2>
+          <a mat-icon-button class="so-desktop botao-mais" aria-label="Adicionar Manutenção"
+             title="Adicionar Manutenção" [routerLink]="['/veiculos', id, 'manutencoes', 'novo']">
+            <mat-icon>add</mat-icon>
+          </a>
         </div>
         <app-lista-manutencoes [manutencoes]="manutencoes" (selecionar)="editarManutencao($event)" />
       </section>

@@ -10,7 +10,7 @@ export function linhasDoVeiculo(veiculo: Veiculo, manutencoes: Manutencao[]): st
     .sort((a, b) => b.dataRealizacao.localeCompare(a.dataRealizacao))
     .map(m => [
       formatarData(m.dataRealizacao),
-      [m.nome, m.tipoManutencaoNome].filter(Boolean).join('\n'), // o nome é opcional
+      [m.tipoManutencaoNome, m.nome].filter(Boolean).join('\n'), // tipo primeiro; o nome é opcional
       m.quilometragem != null ? formatarKm(m.quilometragem) : '-',
       formatarValor(m.valor),
       m.localRealizado || '-'
@@ -28,7 +28,7 @@ export class CompartilhamentoService {
 
     const pdf = new jsPDF(); // folha A4, medidas em milímetros
     pdf.setFontSize(18);
-    pdf.text('RevisaAi - Histórico de manutenções', 14, 18);
+    pdf.text('RevisaAi - Histórico de Manutenções', 14, 18);
     pdf.setFontSize(10);
     pdf.text(`Gerado em ${formatarData(paraIso(new Date()))}`, 14, 25);
 
@@ -42,13 +42,13 @@ export class CompartilhamentoService {
       pdf.setFontSize(13);
       pdf.text(`${v.nome} - ${v.marca} ${v.modelo} ${v.ano}`, 14, y);
       pdf.setFontSize(10);
-      pdf.text(`Placa: ${v.placa}   Quilometragem atual: ${formatarKm(v.quilometragemAtual)}`, 14, y + 6);
+      pdf.text(`Placa: ${v.placa}   Quilometragem Atual: ${formatarKm(v.quilometragemAtual)}`, 14, y + 6);
 
       const linhas = linhasDoVeiculo(v, manutencoes);
       if (linhas.length) {
         autoTable(pdf, {
           startY: y + 10,
-          head: [['Data', 'Manutenção / Tipo', 'Km', 'Valor', 'Local']],
+          head: [['Data', 'Tipo / Manutenção', 'Km', 'Valor', 'Local']],
           body: linhas,
           headStyles: { fillColor: [0, 92, 187] },
           rowPageBreak: 'avoid', // não corta uma linha entre duas páginas
@@ -73,7 +73,7 @@ export class CompartilhamentoService {
 
   /** Precisa ser chamado direto no clique de um botão (exigência do navegador). */
   compartilhar(arquivo: File): Promise<void> {
-    return navigator.share({ files: [arquivo], title: 'Histórico de manutenções' });
+    return navigator.share({ files: [arquivo], title: 'Histórico de Manutenções' });
   }
 
   baixar(arquivo: File): void {

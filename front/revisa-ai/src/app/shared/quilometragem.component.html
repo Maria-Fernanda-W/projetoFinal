@@ -1,5 +1,5 @@
 <form class="formulario conteudo" (submit)="$event.preventDefault(); salvar()" novalidate>
-  <h2>{{ corrigindo ? 'Corrigir último registro' : 'Atualizar quilometragem' }}</h2>
+  <h2>{{ corrigindo ? 'Corrigir Último Registro' : 'Atualizar Quilometragem' }}</h2>
   @if (veiculo.dataUltimaQuilometragem) {
     <p class="texto-apoio">
       Último registro: {{ km(veiculo.quilometragemAtual) }} em {{ data(veiculo.dataUltimaQuilometragem) }}
@@ -7,7 +7,7 @@
   }
 
   <mat-form-field>
-    <mat-label>{{ corrigindo ? 'Quilometragem correta' : 'Quilometragem atual' }}</mat-label>
+    <mat-label>{{ corrigindo ? 'Quilometragem Correta' : 'Quilometragem Atual' }}</mat-label>
     <input #entrada matInput appNumero="km" inputmode="numeric" [formControl]="campo" required cdkFocusInitial>
     <mat-icon matSuffix>speed</mat-icon>
     <mat-error>
@@ -25,14 +25,14 @@
 
   <div class="acoes-formulario">
     @if (corrigindo) {
-      <button mat-button type="button" (click)="cancelarCorrecao()">Cancelar correção</button>
+      <button mat-button type="button" class="cancelar" (click)="cancelarCorrecao()">Cancelar Correção</button>
     } @else {
-      <button mat-button type="button" class="so-desktop" (click)="fechar()">Cancelar</button>
+      <button mat-button type="button" class="so-desktop cancelar" (click)="fechar()">Cancelar</button>
     }
     <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Salvar</button>
   </div>
 
-  <h3 class="titulo-secao">Histórico de quilometragem</h3>
+  <h3 class="titulo-secao">Histórico de Quilometragem</h3>
   <ul class="lista">
     @for (registro of historico; track registro.id; let primeiro = $first) {
       <li>

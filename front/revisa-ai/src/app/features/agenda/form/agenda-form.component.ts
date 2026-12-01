@@ -126,7 +126,7 @@ export class AgendaFormComponent implements OnInit {
 
   excluir(): void {
     const data: ConfirmDialogData = {
-      titulo: 'Excluir agendamento?',
+      titulo: 'Excluir Agendamento?',
       mensagem: `${this.item!.nome || this.item!.tipoManutencaoNome} (${this.item!.veiculoNome}) sairá da agenda.`
     };
     this.dialogo.open(ConfirmDialogComponent, { data, width: '440px' }).afterClosed().pipe(
@@ -156,13 +156,13 @@ export class AgendaFormComponent implements OnInit {
 
   private concluir(mensagem: string): void {
     this.avisos.open(mensagem, 'OK', { duration: 4000 });
-    this.router.navigate(['/agenda']);
+    this.router.navigate(this.parametros.get('origem') === 'veiculo' ? this.voltar : ['/agenda']);
   }
 
   private destinoDeVolta(): unknown[] {
-    if (this.id) return ['/agenda'];
     const veiculoId = this.numero('veiculoId');
     if (this.parametros.get('origem') === 'veiculo' && veiculoId) return ['/veiculos', veiculoId];
+    if (this.id) return ['/agenda'];
     return this.tabMemory.obterUltimaTab();
   }
 

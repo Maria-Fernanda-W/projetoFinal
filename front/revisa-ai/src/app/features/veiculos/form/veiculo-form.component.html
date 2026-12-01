@@ -1,4 +1,4 @@
-<app-page-header [titulo]="id ? 'Editar veículo' : 'Novo veículo'" [voltar]="voltar" />
+<app-page-header [titulo]="id ? 'Editar Veículo' : 'Novo Veículo'" [voltar]="voltar" />
 
 <div class="pagina">
   <form class="formulario cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
@@ -42,7 +42,7 @@
 
       @if (!id) {
         <mat-form-field>
-          <mat-label>Quilometragem atual</mat-label>
+          <mat-label>Quilometragem Atual</mat-label>
           <input matInput appNumero="km" inputmode="numeric" formControlName="quilometragemInicial" required>
           <mat-error>
             {{ form.controls.quilometragemInicial.hasError('max') ? 'A quilometragem máxima é 9.999.999'
@@ -55,7 +55,8 @@
     @if (erro) { <p class="mensagem-erro" role="alert">{{ erro }}</p> }
 
     <div class="acoes-formulario">
-      <a mat-button class="so-desktop" [routerLink]="voltar">Cancelar</a>
+      <a mat-button class="so-desktop cancelar" [routerLink]="voltar">Cancelar</a>
+      @if (id) { <button mat-stroked-button type="button" class="perigo" (click)="excluir()">Excluir</button> }
       <button mat-flat-button type="submit" class="principal" [disabled]="salvando">
         {{ id ? 'Salvar' : 'Cadastrar' }}
       </button>

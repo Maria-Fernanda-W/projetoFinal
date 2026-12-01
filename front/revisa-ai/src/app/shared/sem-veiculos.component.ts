@@ -10,9 +10,9 @@ import { MatIconModule } from '@angular/material/icon';
   template: `
     <div class="estado">
       <span class="estado-icone"><mat-icon>directions_car</mat-icon></span>
-      <h2>Nenhum veículo ainda</h2>
+      <h2>Nenhum Veículo Ainda</h2>
       <p class="texto-apoio">Cadastre seu primeiro veículo para registrar manutenções e receber sugestões.</p>
-      <a mat-flat-button routerLink="/veiculos/novo">Cadastrar veículo</a>
+      <a mat-flat-button routerLink="/veiculos/novo">Cadastrar Veículo</a>
     </div>
   `,
   styles: 'h2 { font: 500 20px/28px "Poppins", sans-serif; }'
