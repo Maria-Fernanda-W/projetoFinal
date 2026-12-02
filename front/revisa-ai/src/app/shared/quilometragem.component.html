@@ -8,7 +8,7 @@
 
   <mat-form-field>
     <mat-label>{{ corrigindo ? 'Quilometragem Correta' : 'Quilometragem Atual' }}</mat-label>
-    <input #entrada matInput appNumero="km" inputmode="numeric" [formControl]="campo" required cdkFocusInitial>
+    <input #entrada matInput appNumero="km" inputmode="numeric" [formControl]="campo" required>
     <mat-icon matSuffix>speed</mat-icon>
     <mat-error>
       @if (campo.hasError('min')) {

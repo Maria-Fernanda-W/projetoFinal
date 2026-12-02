@@ -195,6 +195,15 @@ button.item { cursor: pointer; }
   .mat-mdc-dialog-actions.mat-mdc-dialog-actions .mdc-button { min-width: 0; padding: 0 10px; }
 }
 
+/* Celular: as janelas ficam no alto da tela, para o teclado não cobrir o conteúdo. */
+@media (max-width: 599.98px) {
+  .cdk-global-overlay-wrapper:has(.mat-mdc-dialog-panel) { align-items: flex-start !important; padding-top: 5vh; }
+  .mat-mdc-dialog-surface { max-height: 90dvh; }
+}
+
+/* Avisos no alto da tela: abaixo da barra de status do aparelho */
+.mat-mdc-snack-bar-container { margin-top: calc(8px + env(safe-area-inset-top, 0px)) !important; }
+
 /* Estado vazio e carregamento */
 .estado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 24px; text-align: center; }
 .estado-icone { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }

@@ -1,7 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,11 +11,12 @@ import { RegistroQuilometragem, Veiculo } from '../core/models/veiculo.model';
 import { VeiculoService } from '../core/services/veiculo.service';
 import { mensagemErro } from '../core/utils/erro';
 import { formatarData, formatarKm } from '../core/utils/formato';
+import { LayoutService } from '../core/services/layout.service';
 import { KM_MAXIMO } from '../core/utils/limites';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
 import { NumeroDirective } from './numero.directive';
 
-/** RF08/RF14. Aberto como painel inferior no celular e como diálogo no notebook. */
+/** RF08/RF14. Aberto como janela (no alto da tela, no celular). */
 @Component({
   selector: 'app-quilometragem',
   standalone: true,
@@ -29,10 +29,9 @@ export class QuilometragemComponent implements OnInit {
 
   private service = inject(VeiculoService);
   private janelas = inject(MatDialog);
-  private dialogo = inject<MatDialogRef<QuilometragemComponent, boolean>>(MatDialogRef, { optional: true });
-  private painel = inject<MatBottomSheetRef<QuilometragemComponent, boolean>>(MatBottomSheetRef, { optional: true });
-  veiculo: Veiculo = inject<Veiculo>(MAT_DIALOG_DATA, { optional: true })
-    ?? inject<Veiculo>(MAT_BOTTOM_SHEET_DATA);
+  private dialogo = inject<MatDialogRef<QuilometragemComponent, boolean>>(MatDialogRef);
+  private layout = inject(LayoutService);
+  veiculo: Veiculo = inject<Veiculo>(MAT_DIALOG_DATA);
 
   campo = new FormControl<number | null>(null, this.regras(this.veiculo.quilometragemAtual));
   historico: RegistroQuilometragem[] = [];
@@ -45,6 +44,14 @@ export class QuilometragemComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.historicoQuilometragem(this.veiculo.id).subscribe(historico => this.historico = historico);
+    this.focarCampo();
+  }
+
+  /** No notebook o cursor já fica no campo; no celular não, para o teclado não cobrir a janela. */
+  private focarCampo(): void {
+    if (this.layout.desktop) {
+      setTimeout(() => this.entrada?.nativeElement.focus());
+    }
   }
 
   corrigir(registro: RegistroQuilometragem): void {
@@ -53,7 +60,7 @@ export class QuilometragemComponent implements OnInit {
     // A correção não pode ficar abaixo do registro anterior.
     this.campo.setValidators(this.regras(this.historico[1]?.quilometragem ?? 0));
     this.campo.reset(registro.quilometragem);
-    setTimeout(() => this.entrada?.nativeElement.focus());
+    this.focarCampo();
   }
 
   cancelarCorrecao(): void {
@@ -100,8 +107,7 @@ export class QuilometragemComponent implements OnInit {
   }
 
   fechar(atualizou = false): void {
-    this.dialogo?.close(atualizou);
-    this.painel?.dismiss(atualizou);
+    this.dialogo.close(atualizou);
   }
 
   private confirmar(data: ConfirmDialogData, acao: Observable<unknown>): void {

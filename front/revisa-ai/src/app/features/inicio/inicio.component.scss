@@ -20,3 +20,5 @@
 @media (min-width: 960px) and (max-width: 1199.98px) {
   .duas-colunas { grid-template-columns: minmax(0, 1fr); }
 }
+
+.barra { display: flex; justify-content: flex-end; padding-bottom: 4px; }

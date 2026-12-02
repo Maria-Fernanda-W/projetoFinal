@@ -6,7 +6,8 @@
 .logo mat-icon { width: 48px; height: 48px; font-size: 48px; }
 .painel { width: 100%; max-width: 440px; margin: 0 auto; }
 .caixa { gap: 8px; }
-.demonstracao { height: 44px; margin-top: 4px; }
+.coluna { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.demonstracao { height: 44px; }
 
 @media (min-width: 960px) {
   .acesso { flex-direction: row; gap: 0; padding: 0; }

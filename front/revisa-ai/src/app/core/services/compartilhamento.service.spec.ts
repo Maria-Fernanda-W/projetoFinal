@@ -1,6 +1,6 @@
 import { Manutencao } from '../models/manutencao.model';
 import { Veiculo } from '../models/veiculo.model';
-import { linhasDoVeiculo } from './compartilhamento.service';
+import { linhasDoVeiculo, textoDoVeiculo } from './compartilhamento.service';
 
 describe('linhasDoVeiculo', () => {
   const veiculo = { id: 1 } as Veiculo;
@@ -27,5 +27,17 @@ describe('linhasDoVeiculo', () => {
     expect(linhas.length).toBe(1);
     expect(linhas[0][1]).toBe('Troca de óleo');
     expect([linhas[0][2], linhas[0][4], linhas[0][5]]).toEqual(['-', '-', '-']);
+  });
+});
+
+describe('textoDoVeiculo', () => {
+  const veiculo = { placa: 'ABC1D23', quilometragemAtual: 52340, dataUltimaQuilometragem: '2026-11-30T09:30:00' } as Veiculo;
+
+  it('mostra a data em que a quilometragem foi atualizada', () => {
+    expect(textoDoVeiculo(veiculo)).toBe('Placa: ABC1D23   Quilometragem Atual: 52.340 km (atualizada em 30/11/2026)');
+  });
+
+  it('omite a data quando não há registro', () => {
+    expect(textoDoVeiculo({ ...veiculo, dataUltimaQuilometragem: null })).toBe('Placa: ABC1D23   Quilometragem Atual: 52.340 km');
   });
 });

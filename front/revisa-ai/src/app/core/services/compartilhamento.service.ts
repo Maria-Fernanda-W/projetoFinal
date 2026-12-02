@@ -18,6 +18,14 @@ export function linhasDoVeiculo(veiculo: Veiculo, manutencoes: Manutencao[]): st
     ]);
 }
 
+/** Linha abaixo do nome do veículo: placa, quilometragem atual e quando ela foi atualizada. */
+export function textoDoVeiculo(veiculo: Veiculo): string {
+  const atualizada = veiculo.dataUltimaQuilometragem
+    ? ` (atualizada em ${formatarData(veiculo.dataUltimaQuilometragem)})`
+    : '';
+  return `Placa: ${veiculo.placa}   Quilometragem Atual: ${formatarKm(veiculo.quilometragemAtual)}${atualizada}`;
+}
+
 /** RF13: gera o histórico em PDF e envia pelo menu de compartilhamento do aparelho. */
 @Injectable({ providedIn: 'root' })
 export class CompartilhamentoService {
@@ -43,7 +51,7 @@ export class CompartilhamentoService {
       pdf.setFontSize(13);
       pdf.text(`${v.nome} - ${v.marca} ${v.modelo} ${v.ano}`, 14, y);
       pdf.setFontSize(10);
-      pdf.text(`Placa: ${v.placa}   Quilometragem Atual: ${formatarKm(v.quilometragemAtual)}`, 14, y + 6);
+      pdf.text(textoDoVeiculo(v), 14, y + 6);
 
       const linhas = linhasDoVeiculo(v, manutencoes);
       if (linhas.length) {

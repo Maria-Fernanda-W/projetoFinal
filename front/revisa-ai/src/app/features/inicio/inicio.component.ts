@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin } from 'rxjs';
@@ -13,6 +14,7 @@ import { SugestaoService } from '../../core/services/sugestao.service';
 import { VeiculoService } from '../../core/services/veiculo.service';
 import { diasDesde, paraIso } from '../../core/utils/formato';
 import { prazoSugestao } from '../../core/utils/prazos';
+import { CompartilharDialogComponent } from '../../shared/compartilhar-dialog.component';
 import { EstadoComponent } from '../../shared/estado.component';
 import { ListaManutencoesComponent } from '../../shared/lista-manutencoes.component';
 import { MenuAdicionarComponent } from '../../shared/menu-adicionar.component';
@@ -36,6 +38,7 @@ export class InicioComponent implements OnInit {
   private sugestaoService = inject(SugestaoService);
   private quilometragem = inject(AbrirQuilometragemService);
   private router = inject(Router);
+  private dialogo = inject(MatDialog);
   layout = inject(LayoutService);
 
   veiculos: Veiculo[] = [];
@@ -70,6 +73,11 @@ export class InicioComponent implements OnInit {
       },
       error: () => this.erro = 'Não foi possível carregar os dados.'
     });
+  }
+
+  /** Abre o compartilhamento com "Todos os Veículos" selecionado. */
+  compartilhar(): void {
+    this.dialogo.open(CompartilharDialogComponent, { width: '440px', maxWidth: '94vw' });
   }
 
   get sugestoesVisiveis(): Sugestao[] {

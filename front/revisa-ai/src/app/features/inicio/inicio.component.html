@@ -54,6 +54,9 @@
         <mat-expansion-panel-header>
           <mat-panel-title class="titulo-secao">Histórico de Manutenções</mat-panel-title>
         </mat-expansion-panel-header>
+        <div class="barra">
+          <button mat-stroked-button type="button" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar</button>
+        </div>
         <app-lista-manutencoes [manutencoes]="manutencoes" [mostrarVeiculo]="true" (selecionar)="editar($event)" />
       </mat-expansion-panel>
     </div>
