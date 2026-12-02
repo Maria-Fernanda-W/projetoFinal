@@ -13,7 +13,8 @@ export function linhasDoVeiculo(veiculo: Veiculo, manutencoes: Manutencao[]): st
       [m.tipoManutencaoNome, m.nome].filter(Boolean).join('\n'), // tipo primeiro; o nome é opcional
       m.quilometragem != null ? formatarKm(m.quilometragem) : '-',
       formatarValor(m.valor),
-      m.localRealizado || '-'
+      m.localRealizado || '-',
+      m.observacoes || '-'
     ]);
 }
 
@@ -48,11 +49,13 @@ export class CompartilhamentoService {
       if (linhas.length) {
         autoTable(pdf, {
           startY: y + 10,
-          head: [['Data', 'Tipo / Manutenção', 'Km', 'Valor', 'Local']],
+          head: [['Data', 'Tipo / Manutenção', 'Km', 'Valor', 'Local', 'Observação']],
           body: linhas,
+          styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak', valign: 'top' },
           headStyles: { fillColor: [0, 92, 187] },
           rowPageBreak: 'avoid', // não corta uma linha entre duas páginas
-          columnStyles: { 0: { cellWidth: 24 }, 2: { cellWidth: 26 }, 3: { cellWidth: 28 } }
+          // A coluna Observação (sem largura fixa) recebe o espaço que sobra.
+          columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 36 }, 2: { cellWidth: 22 }, 3: { cellWidth: 22 }, 4: { cellWidth: 30 } }
         });
         // A biblioteca informa onde a tabela terminou.
         y = (pdf as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 14;

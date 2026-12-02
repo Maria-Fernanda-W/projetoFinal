@@ -32,6 +32,7 @@ export class ShellComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   layout = inject(LayoutService);
   notificacoes = inject(NotificacaoService);
+  demonstracao = this.auth.demonstracao;
 
   nome = this.auth.getUsuarioNome();
   email = this.auth.getUsuarioEmail();
@@ -69,6 +70,13 @@ export class ShellComponent implements OnInit {
   compartilhar(): void {
     this.layout.menuAberto.set(false);
     this.dialogo.open(CompartilharDialogComponent, { width: '440px', maxWidth: '94vw' });
+  }
+
+  /** Na demonstração: sai dela e abre o cadastro. */
+  criarConta(): void {
+    this.layout.menuAberto.set(false);
+    this.auth.logout();
+    this.router.navigate(['/cadastro']);
   }
 
   sair(): void {

@@ -15,6 +15,9 @@
                           (change)="alternarNotificacoes($event)" />
       </label>
       <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
+      @if (demonstracao()) {
+        <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
+      }
       <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
     </nav>
   </mat-sidenav>
@@ -40,6 +43,9 @@
                             (change)="alternarNotificacoes($event)" />
         </label>
         <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
+        @if (demonstracao()) {
+          <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
+        }
         <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
       </nav>
       <div class="usuario">

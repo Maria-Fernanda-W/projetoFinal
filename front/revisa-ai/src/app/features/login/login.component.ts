@@ -26,6 +26,12 @@ export class LoginComponent {
   mostrarSenha = false;
   enviando = false;
 
+  /** Visão de teste sem conta: dados de exemplo e nada é gravado. */
+  verDemonstracao(): void {
+    this.auth.entrarDemonstracao();
+    this.router.navigate(['/inicio']);
+  }
+
   entrar(form: NgForm): void {
     this.erro = '';
     if (form.invalid || this.enviando) {

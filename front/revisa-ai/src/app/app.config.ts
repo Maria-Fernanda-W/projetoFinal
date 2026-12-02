@@ -7,13 +7,14 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { demoInterceptor } from './core/interceptors/demo.interceptor';
 import { AdaptadorDataBr } from './core/utils/adaptador-data-br';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([demoInterceptor, authInterceptor])),
     provideAnimationsAsync(),
     provideNativeDateAdapter(),
     { provide: DateAdapter, useClass: AdaptadorDataBr },

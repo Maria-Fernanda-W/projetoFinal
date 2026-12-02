@@ -28,6 +28,10 @@ export class NotificacaoService {
   }
 
   async definir(ligar: boolean): Promise<boolean> {
+    if (ligar && this.auth.demonstracao()) {
+      this.avisar('As notificações ficam disponíveis depois que você criar sua conta.');
+      return false;
+    }
     if (!ligar) {
       localStorage.removeItem(this.chave('notificacoes'));
       this.ativas.set(false);
@@ -51,6 +55,7 @@ export class NotificacaoService {
 
   verificar(): void {
     this.sincronizar();
+    if (this.auth.demonstracao()) return;
     const hoje = paraIso(new Date());
     if (!this.ativas() || localStorage.getItem(this.chave('ultimaNotificacao')) === hoje) return;
 
