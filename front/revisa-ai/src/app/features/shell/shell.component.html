@@ -16,8 +16,9 @@
       </label>
       <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
       @if (demonstracao()) {
-        <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
+      <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
       }
+      <a class="menu-item" [href]="linkAvaliacao" target="_blank" rel="noopener"><mat-icon>rate_review</mat-icon>Avaliar o Sistema</a>
       <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
     </nav>
   </mat-sidenav>
@@ -28,9 +29,9 @@
       <a class="marca" routerLink="/inicio"><span class="marca-logo"><mat-icon>build</mat-icon></span>RevisaAi</a>
       <nav class="menu" aria-label="Navegação principal">
         @for (aba of abas; track aba.id) {
-          <a class="menu-item" [class.ativo]="navAtivo === aba.id" [routerLink]="aba.rota">
-            <mat-icon>{{ aba.icone }}</mat-icon>{{ aba.rotulo }}
-          </a>
+        <a class="menu-item" [class.ativo]="navAtivo === aba.id" [routerLink]="aba.rota">
+          <mat-icon>{{ aba.icone }}</mat-icon>{{ aba.rotulo }}
+        </a>
         }
         <a class="menu-item" [class.ativo]="navAtivo === 'tipos'" routerLink="/tipos">
           <mat-icon>build</mat-icon>Tipos de Manutenção
@@ -44,8 +45,9 @@
         </label>
         <button type="button" class="menu-item" (click)="compartilhar()"><mat-icon>share</mat-icon>Compartilhar Histórico</button>
         @if (demonstracao()) {
-          <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
+        <button type="button" class="menu-item" (click)="criarConta()"><mat-icon>person_add</mat-icon>Criar Conta</button>
         }
+        <a class="menu-item" [href]="linkAvaliacao" target="_blank" rel="noopener"><mat-icon>star</mat-icon>Avaliar o Sistema</a>
         <button type="button" class="menu-item" (click)="sair()"><mat-icon>logout</mat-icon>Sair</button>
       </nav>
       <div class="usuario">
@@ -62,13 +64,13 @@
     </main>
 
     @if (principal) {
-      <nav class="abas" aria-label="Navegação principal">
-        @for (aba of abas; track aba.id) {
-          <a [routerLink]="aba.rota" [class.ativo]="navAtivo === aba.id">
-            <span class="indicador"><mat-icon>{{ aba.icone }}</mat-icon></span>{{ aba.rotulo }}
-          </a>
-        }
-      </nav>
+    <nav class="abas" aria-label="Navegação principal">
+      @for (aba of abas; track aba.id) {
+      <a [routerLink]="aba.rota" [class.ativo]="navAtivo === aba.id">
+        <span class="indicador"><mat-icon>{{ aba.icone }}</mat-icon></span>{{ aba.rotulo }}
+      </a>
+      }
+    </nav>
     }
   </mat-sidenav-content>
 </mat-sidenav-container>

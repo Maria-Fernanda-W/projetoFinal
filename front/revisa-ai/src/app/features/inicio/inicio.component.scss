@@ -21,4 +21,16 @@
   .duas-colunas { grid-template-columns: minmax(0, 1fr); }
 }
 
-.barra { display: flex; justify-content: flex-end; padding-bottom: 4px; }
+/* Histórico: quadro fixo (não recolhe), com o ícone de compartilhar na altura do título. */
+.historico {
+  padding: 0 16px 8px;
+  background: var(--mat-sys-surface-container-lowest);
+}
+.historico .cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.historico .titulo-secao { margin: 0; }
+.historico .cabecalho button { margin-right: -8px; }

@@ -1,9 +1,9 @@
 <form class="formulario conteudo" (submit)="$event.preventDefault(); salvar()" novalidate>
   <h2>{{ corrigindo ? 'Corrigir Último Registro' : 'Atualizar Quilometragem' }}</h2>
   @if (veiculo.dataUltimaQuilometragem) {
-    <p class="texto-apoio">
-      Último registro: {{ km(veiculo.quilometragemAtual) }} em {{ data(veiculo.dataUltimaQuilometragem) }}
-    </p>
+  <p class="texto-apoio">
+    Último registro: {{ km(veiculo.quilometragemAtual) }} em {{ data(veiculo.dataUltimaQuilometragem) }}
+  </p>
   }
 
   <mat-form-field>
@@ -12,11 +12,11 @@
     <mat-icon matSuffix>speed</mat-icon>
     <mat-error>
       @if (campo.hasError('min')) {
-        Não pode ser menor que o registro anterior
+      Não pode ser menor que o registro anterior
       } @else if (campo.hasError('max')) {
-        A quilometragem máxima é 9.999.999
+      A quilometragem máxima é 9.999.999
       } @else {
-        Campo obrigatório
+      Campo obrigatório
       }
     </mat-error>
   </mat-form-field>
@@ -25,9 +25,9 @@
 
   <div class="acoes-formulario">
     @if (corrigindo) {
-      <button mat-button type="button" class="cancelar" (click)="cancelarCorrecao()">Cancelar Correção</button>
+    <button mat-button type="button" class="cancelar" (click)="cancelarCorrecao()">Cancelar Correção</button>
     } @else {
-      <button mat-button type="button" class="so-desktop cancelar" (click)="fechar()">Cancelar</button>
+    <button mat-button type="button" class="so-desktop cancelar" (click)="fechar()">Cancelar</button>
     }
     <button mat-flat-button type="submit" class="principal" [disabled]="salvando">Salvar</button>
   </div>
@@ -35,25 +35,25 @@
   <h3 class="titulo-secao">Histórico de Quilometragem</h3>
   <ul class="lista">
     @for (registro of historico; track registro.id; let primeiro = $first) {
-      <li>
-        <div class="linha">
-          <span>{{ data(registro.dataRegistro) }}</span><strong>{{ km(registro.quilometragem) }}</strong>
-        </div>
-        <!-- Somente o último registro pode ser corrigido ou excluído. -->
-        @if (primeiro) {
-          @if (registro.manutencaoDescricao) {
-            <p class="texto-apoio">Veio da manutenção {{ registro.manutencaoDescricao }}</p>
-          }
-          <div class="botoes">
-            <button mat-button type="button" (click)="corrigir(registro)" [disabled]="salvando">Editar</button>
-            @if (historico.length > 1) {
-              <button mat-button type="button" class="perigo" (click)="excluir(registro)" [disabled]="salvando">
-                Excluir
-              </button>
-            }
-          </div>
+    <li>
+      <div class="linha">
+        <span>{{ data(registro.dataRegistro) }}</span><strong>{{ km(registro.quilometragem) }}</strong>
+      </div>
+      <!-- Somente o último registro pode ser corrigido ou excluído. -->
+      @if (primeiro) {
+      @if (registro.manutencaoDescricao) {
+      <p class="texto-apoio">Veio da manutenção {{ registro.manutencaoDescricao }}</p>
+      }
+      <div class="botoes">
+        <button mat-button type="button" (click)="corrigir(registro)" [disabled]="salvando">Editar</button>
+        @if (historico.length > 1) {
+        <button mat-button type="button" class="perigo" (click)="excluir(registro)" [disabled]="salvando">
+          Excluir
+        </button>
         }
-      </li>
+      </div>
+      }
+    </li>
     }
   </ul>
 </form>

@@ -4,6 +4,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { LINK_AVALIACAO } from '../../core/config/links';
 import { MatSidenavContent, MatSidenavModule } from '@angular/material/sidenav';
 import { MatSlideToggle, MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { filter, startWith } from 'rxjs';
@@ -22,6 +23,7 @@ import { CompartilharDialogComponent } from '../../shared/compartilhar-dialog.co
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent implements OnInit {
+  readonly linkAvaliacao = LINK_AVALIACAO;
   @ViewChild(MatSidenavContent) private area?: MatSidenavContent;
 
   private router = inject(Router);

@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { LINK_AVALIACAO } from '../../core/config/links';
 import { AuthService } from '../../core/services/auth.service';
 import { mensagemErro } from '../../core/utils/erro';
 
@@ -17,6 +18,7 @@ import { mensagemErro } from '../../core/utils/erro';
   styleUrl: './login.component.scss'
 })
 export class LoginComponent {
+  readonly linkAvaliacao = LINK_AVALIACAO;
   private auth = inject(AuthService);
   private router = inject(Router);
 
