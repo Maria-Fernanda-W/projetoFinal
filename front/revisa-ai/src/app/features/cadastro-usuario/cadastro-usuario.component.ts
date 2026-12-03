@@ -31,6 +31,13 @@ export class CadastroUsuarioComponent {
   mostrarSenha = false;
   enviando = false;
 
+  constructor() {
+    // Criar conta também encerra a demonstração.
+    if (this.auth.demonstracao()) {
+      this.auth.logout();
+    }
+  }
+
   cadastrar(form: NgForm, campoEmail: NgModel): void {
     this.erro = '';
     if (form.invalid || this.enviando) {
