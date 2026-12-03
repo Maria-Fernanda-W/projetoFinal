@@ -9,6 +9,11 @@ import { AuthService } from '../services/auth.service';
 export const MENSAGEM_DEMONSTRACAO =
   'Você está em uma visão de simulação. Crie sua conta para utilizar o sistema.';
 
+/** Login e criação de conta nunca são bloqueados: é assim que a pessoa sai da demonstração. */
+function ehEntradaOuCadastro(metodo: string, url: string): boolean {
+  return metodo === 'POST' && /\/api\/usuarios(\/login)?\/?$/.test(url.split('?')[0]);
+}
+
 /**
  * Modo demonstração: nenhuma chamada chega ao servidor.
  * Consultas (GET) recebem os dados de exemplo; qualquer gravação é recusada com um aviso.
@@ -16,7 +21,7 @@ export const MENSAGEM_DEMONSTRACAO =
  */
 export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
-  if (!auth.demonstracao()) {
+  if (!auth.demonstracao() || ehEntradaOuCadastro(req.method, req.url)) {
     return next(req);
   }
 
