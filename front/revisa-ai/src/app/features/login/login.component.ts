@@ -28,6 +28,13 @@ export class LoginComponent {
   mostrarSenha = false;
   enviando = false;
 
+  constructor() {
+    // Abrir o login encerra a demonstração: a tela é para quem vai entrar com a própria conta.
+    if (this.auth.demonstracao()) {
+      this.auth.logout();
+    }
+  }
+
   /** Visão de teste sem conta: dados de exemplo e nada é gravado. */
   verDemonstracao(): void {
     this.auth.entrarDemonstracao();
